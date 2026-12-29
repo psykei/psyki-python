@@ -31,6 +31,20 @@
         "python"
       ],
       "allowedVersions": "<3.13"
+    },
+    {
+      "description": "Keep a shared NumPy range with PSyKE 1.1 until both packages validate 2.4. NumPy 2.5 drops Python 3.11.",
+      "matchPackageNames": [
+        "numpy"
+      ],
+      "allowedVersions": "<2.4"
+    },
+    {
+      "description": "scikit-learn 1.10 requires Python 3.12. Keep installation working on Python 3.11.",
+      "matchPackageNames": [
+        "scikit-learn"
+      ],
+      "allowedVersions": "<1.10"
     }
   ]
 }

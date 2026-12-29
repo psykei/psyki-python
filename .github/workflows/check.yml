@@ -9,10 +9,16 @@ on:
 permissions:
   contents: read
 
+# Supersede obsolete PR checks without interrupting branch builds or tag releases.
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   run-unit-tests:
     strategy:
-      fail-fast: false
+      # A failed Renovate matrix cannot be merged. Free its remaining runners.
+      fail-fast: ${{ github.event.pull_request.user.login == 'renovate[bot]' }}
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ['3.11', '3.12']
