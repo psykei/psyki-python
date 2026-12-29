@@ -1,4 +1,379 @@
----
-layout: home
-# Index page
----
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Turn domain knowledge into Keras layers, training penalties or constraints on predictions. Try moving the cat and dog scores to see how a rule changes the pet score."
+    />
+    <title>PSyKI · Symbolic knowledge injection in Python</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body id="top" class="ki">
+    <a class="skip" href="#quickstart">Skip to quickstart</a>
+    <header>
+      <a class="brand" href="#top"><img src="mark.svg" alt="" />PSyKI</a>
+      <nav aria-label="Guide">
+        <a href="#quickstart">Quickstart</a><a href="#methods">Methods</a
+        ><a href="#fairness">Fairness</a><a href="#research">Research</a>
+      </nav>
+      <a href="https://github.com/psykei/psyki-python" class="pill">GitHub ↗</a>
+    </header>
+    <main>
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Symbolic knowledge injection</div>
+          <h1>Teach a model <span>your rules.</span></h1>
+          <p class="lead">
+            Turn domain knowledge into Keras layers, training penalties or constraints on
+            predictions. Try moving the cat and dog scores to see how a rule changes the pet score.
+          </p>
+          <div class="buttons">
+            <a class="pill primary" href="#quickstart">Get started ↓</a
+            ><a class="pill" href="#methods">Browse methods</a>
+          </div>
+        </div>
+        <div class="demo" id="demo">
+          <div class="demo-top">
+            <strong>Live demo · Max Constraint</strong><button id="reset">↺ Reset</button>
+          </div>
+          <div class="stage">
+            <svg viewBox="0 0 540 264" aria-hidden="true">
+              <path
+                id="cat-path"
+                class="edge"
+                d="M133 174 V156 Q133 128 161 128 H246 Q270 128 270 94"
+              />
+              <path
+                id="dog-path"
+                class="edge"
+                d="M407 174 V156 Q407 128 379 128 H294 Q270 128 270 94"
+              />
+              <g class="node active" id="pet" transform="translate(270 58)">
+                <rect x="-100.0" y="-33" width="200" height="66" rx="18" />
+                <g fill="#8aecbf" transform="translate(-58 2)">
+                  <path d="M-12 5Q0 -14 12 5T0 12Q-18 17 -12 5" />
+                  <ellipse cx="-14" cy="-4" rx="4" ry="5" />
+                  <ellipse cx="-5" cy="-12" rx="4" ry="5" />
+                  <ellipse cx="5" cy="-12" rx="4" ry="5" />
+                  <ellipse cx="14" cy="-4" rx="4" ry="5" />
+                </g>
+                <text x="24" y="6">
+                  Pet
+                  <tspan id="pet-value" class="score">0.80</tspan>
+                </text>
+              </g>
+              <g class="node" id="cat-node" transform="translate(133 204)">
+                <rect x="-77.0" y="-33" width="154" height="66" rx="18" />
+                <path
+                  d="M-54 -1 L-54 -16 L-45 -10 Q-39 -12 -33 -10 L-24 -16 V-1 C-21 17 -57 17 -54 -1 Z"
+                  fill="#ffce91"
+                  stroke="#172624"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                />
+                <path
+                  d="M-46 -2v2 M-32 -2v2 M-40 3h2 M-52 3l-7 -1 M-26 3l7 -1"
+                  fill="none"
+                  stroke="#172624"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                />
+                <text x="24" y="6">Cat</text>
+              </g>
+              <g class="node" id="dog-node" transform="translate(407 204)">
+                <rect x="-77.0" y="-33" width="154" height="66" rx="18" />
+                <path
+                  d="M-55 0 Q-54 -14 -40 -14 Q-26 -14 -25 0 C-22 19 -58 19 -55 0 Z"
+                  fill="#ffd499"
+                  stroke="#172624"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                />
+                <path
+                  d="M-47 -12 Q-58 -16 -61 0 T-47 -12 M-33 -12 Q-22 -16 -19 0 T-33 -12"
+                  fill="#c48652"
+                  stroke="#172624"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                />
+                <path
+                  d="M-46 -2v2 M-34 -2v2 M-42 4h4l-2 2Z"
+                  fill="#172624"
+                  stroke="#172624"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                />
+                <text x="24" y="6">Dog</text>
+              </g>
+            </svg>
+          </div>
+          <div class="controls">
+            <label for="cat"
+              >Cat<output id="cat-value" for="cat"></output
+              ><input type="range" min="0" max="1" step="0.01" value="0.8" id="cat" /></label
+            ><label for="dog"
+              >Dog<output id="dog-value" for="dog"></output
+              ><input type="range" min="0" max="1" step="0.01" value="0.35" id="dog"
+            /></label>
+          </div>
+          <p class="result">
+            <b id="result" aria-live="polite"></b><br />A cat or dog is a pet. The original pet
+            score of 0.20 is the lower bound.
+          </p>
+        </div>
+      </div>
+      <section id="quickstart">
+        <div>
+          <div class="eyebrow">01 / Quickstart</div>
+          <h2>Inject your first rule.</h2>
+          <p>
+            Classify four readings as low or high. KINS adds a signal for the rule “a reading of 2
+            or more is high”. The network learns how much to use it.
+          </p>
+        </div>
+        <div>
+          <h3>1. Prepare your environment</h3>
+          <p>
+            Use Python 3.11 or 3.12. Install JDK 17 for tuProlog and set <code>JAVA_HOME</code> to
+            the JDK directory. Already in a virtual environment? Run just the last line.
+          </p>
+          <div class="block">
+            <div class="bar">
+              macOS / Linux<button class="copy" aria-live="polite">Copy</button>
+            </div>
+            <pre tabindex="0" aria-label="macOS / Linux code"><code>python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install &quot;psyki==0.6.0&quot;</code></pre>
+          </div>
+          <details>
+            <summary>Windows PowerShell</summary>
+            <div class="block">
+              <div class="bar">
+                PowerShell<button class="copy" aria-live="polite">Copy</button>
+              </div>
+              <pre tabindex="0" aria-label="PowerShell code"><code>py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install &quot;psyki==0.6.0&quot;</code></pre>
+            </div>
+          </details>
+          <h3 class="step">2. Train with KINS</h3>
+          <div class="block">
+            <div class="bar">Python<button class="copy" aria-live="polite">Copy</button></div>
+            <pre tabindex="0" aria-label="Python code"><code><span>import</span> pandas as pd
+<span>from</span> tensorflow <span>import</span> keras
+<span>from</span> psyki.logic <span>import</span> Theory
+<span>from</span> psyki.ski <span>import</span> Injector
+
+keras.utils.set_random_seed(42)
+data = pd.DataFrame({&quot;X&quot;: [0., 1., 2., 3.], &quot;label&quot;: [0, 0, 1, 1]})
+rules = Theory(&quot;label(X, high) :- X &gt;= 2.&quot;, data, {&quot;low&quot;: 0, &quot;high&quot;: 1})
+
+inputs = keras.Input(shape=(1,))
+base = keras.Model(inputs, keras.layers.Dense(2, activation=&quot;softmax&quot;)(inputs))
+model = Injector.kins(base).inject(rules)
+model.compile(optimizer=keras.optimizers.Adam(0.05), loss=&quot;sparse_categorical_crossentropy&quot;)
+x = data[[&quot;X&quot;]].to_numpy()
+<span>for</span> _ <span>in</span> <span>range</span>(50):
+    model.train_on_batch(x, data.label.to_numpy())
+<span>print</span>(model(x).numpy().argmax(axis=1))</code></pre>
+          </div>
+          <p>
+            Expect <code>[0 0 1 1]</code> on these four training rows. KINS leaves the model free
+            to disagree with the rule on new inputs.
+          </p>
+          <details>
+            <summary>Recreate the pet demo in Python</summary>
+            <div class="block">
+              <div class="bar">Python<button class="copy" aria-live="polite">Copy</button></div>
+              <pre
+                tabindex="0"
+                aria-label="Python code"
+              ><code><span>from</span> tensorflow <span>import</span> keras
+<span>from</span> psyki.logic <span>import</span> Theory
+<span>from</span> psyki.ski <span>import</span> Injector
+
+labels = {&quot;cat&quot;: 0, &quot;dog&quot;: 1, &quot;pet&quot;: 2}
+rules = Theory.from_propositional(&quot;cat -&gt; pet\ndog -&gt; pet&quot;, labels)
+inputs = keras.Input((3,))
+base = keras.Model(inputs, keras.layers.Activation(&quot;linear&quot;)(inputs))
+coherent = Injector.max_constraint(base).inject(rules)
+<span>print</span>(coherent(keras.ops.array([[0.80, 0.35, 0.20]])).numpy())</code></pre>
+            </div>
+            <p>
+              The last score rises from 0.20 to 0.80.
+              <a href="https://github.com/psykei/psyki-python/blob/main/wiki/output_constraints.md"
+                >Try it on a trainable model ↗</a
+              >
+            </p>
+          </details>
+        </div>
+      </section>
+      <section id="methods">
+        <div>
+          <div class="eyebrow">02 / Methods</div>
+          <h2>Choose a method.</h2>
+          <p>Pick the task closest to yours. Expand an item to see which method to try first.</p>
+        </div>
+        <div>
+          <details>
+            <summary>Add information to a model</summary>
+            <p>
+              KINS adds rule signals at a chosen layer. Start with a simple chain of Keras layers
+              and match input names to the variables in your rules.
+            </p>
+          </details>
+          <details>
+            <summary>Build a model from rules</summary>
+            <p>
+              KBANN turns a theory into a neural network. Set omega to control how strongly initial
+              weights reflect the rules.
+            </p>
+          </details>
+          <details>
+            <summary>Guide training</summary>
+            <p>
+              KILL adjusts outputs during training. Call remove_constraints() to recover the base
+              network. For multi-label outputs, Semantic Loss penalizes the probability of
+              violating any rule.
+            </p>
+          </details>
+          <details>
+            <summary>Enforce a label hierarchy</summary>
+            <p>
+              Max Constraint raises each parent score to at least the maximum of its descendants.
+              Use sigmoid outputs and an acyclic hierarchy, as in the demo above.
+            </p>
+          </details>
+          <details>
+            <summary>Express training objectives in YAML</summary>
+            <p>
+              SKI-lang combines a data schema, dense layers, weighted rules and fairness metrics.
+              Supply your own data at training time.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section id="fairness">
+        <div>
+          <div class="eyebrow">03 / Fairness</div>
+          <h2>Measure the trade-off.</h2>
+          <p>
+            Choose a metric that reflects the harm you want to examine. A penalty can guide
+            training. Always check disparities and model quality on held-out data.
+          </p>
+        </div>
+        <div>
+          <h3>What changed with FaUCI?</h3>
+          <p>
+            Two classifiers start with identical weights and train on the same 800 synthetic rows.
+            Group membership influences the labels. Compare predictions at a 0.5 threshold on 100
+            new rows per group.
+          </p>
+          <table>
+            <caption>
+              One run on synthetic data
+            </caption>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Accuracy</th>
+                <th>Positive rates</th>
+                <th>DP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Baseline</th>
+                <td>90.5%</td>
+                <td>34% / 65%</td>
+                <td>0.155</td>
+              </tr>
+              <tr>
+                <th>FaUCI</th>
+                <td>73.5%</td>
+                <td>52% / 45%</td>
+                <td>0.035</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            DP averages the absolute distance of each group’s positive rate from the overall rate.
+            A lower gap here came with a 17 percentage point drop in accuracy.
+          </p>
+          <p>
+            <a href="https://github.com/psykei/psyki-python/blob/main/examples/fauci_fairness.py"
+              >Run the offline comparison ↗</a
+            >
+          </p>
+          <h3 class="step">Set a target in SKI-lang</h3>
+          <div class="block">
+            <div class="bar">
+              YAML · constraints excerpt<button class="copy" aria-live="polite">Copy</button>
+            </div>
+            <pre
+              tabindex="0"
+              aria-label="YAML · constraints excerpt code"
+            ><code>- global: SP(adult.race, over50k(adult.features)) &lt;= 0.1</code></pre>
+          </div>
+          <p>
+            SP measures the largest gap between group means of predicted probabilities. This rule
+            penalizes the part above 0.1 in each batch.
+            <a href="https://github.com/psykei/psyki-python/blob/main/wiki/fairness_constraints.md"
+              >Try the full example ↗</a
+            >
+          </p>
+        </div>
+      </section>
+      <section id="research">
+        <div>
+          <div class="eyebrow">04 / Research</div>
+          <h2>Go deeper.</h2>
+          <p>Connect the code to the papers, reproduce an example or help improve the project.</p>
+        </div>
+        <div>
+          <div class="resources">
+            <a href="https://github.com/psykei/psyki-python/blob/main/RESEARCH.md"
+              >Research guide and applications</a
+            ><a href="https://github.com/psykei/psyki-python/blob/main/wiki/output_constraints.md"
+              >Output constraints and examples</a
+            ><a href="https://github.com/psykei/psyki-python/blob/main/wiki/skilang.md"
+              >SKI-lang guide</a
+            ><a href="https://github.com/psykei/psyki-python/blob/main/wiki/fauci.md"
+              >FaUCI guide</a
+            ><a
+              href="https://github.com/psykei/psyki-python/blob/main/wiki/fairness_constraints.md"
+              >Fairness objectives</a
+            ><a href="https://github.com/psykei/psyki-python/blob/main/CITATION.md">Cite PSyKI</a
+            ><a href="https://github.com/psykei/psyki-python/graphs/contributors">Contributors</a
+            ><a href="https://github.com/psykei/psyki-python/issues">Report an issue</a
+            ><a
+              href="https://github.com/psykei/psyki-python/blob/gh-pages/_posts/2023-09-13-kbann.md"
+              >Original KBANN tutorial</a
+            ><a
+              href="https://github.com/psykei/psyki-python/blob/gh-pages/_posts/2023-09-13-metrics.md"
+              >Quality of service metrics</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a href="#top">PSyKI ↑</a>
+      <div class="links">
+        <a href="https://pypi.org/project/psyki/">PyPI ↗</a
+        ><a href="https://github.com/psykei/psyki-python/releases">Releases ↗</a
+        ><a href="https://github.com/psykei/psyki-python/blob/main/LICENSE">Apache 2.0 ↗</a>
+      </div>
+      <a href="https://psykei.github.io/psyke-python/">Extract rules with PSyKE →</a>
+    </footer>
+  </body>
+</html>
