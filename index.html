@@ -143,6 +143,11 @@
         <div>
           <h3>1. Prepare your environment</h3>
           <p>
+            <strong>0.6.0 preview.</strong> The commands below install the exact revision used in
+            this guide from <a href="https://github.com/psykei/psyki-python/pull/85">GitHub</a>.
+            The current PyPI release does not include SKI-lang.
+          </p>
+          <p>
             Use Python 3.11 or 3.12. Install JDK 17 for tuProlog and set <code>JAVA_HOME</code> to
             the JDK directory. Already in a virtual environment? Run just the last line.
           </p>
@@ -152,7 +157,7 @@
             </div>
             <pre tabindex="0" aria-label="macOS / Linux code"><code>python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install &quot;psyki==0.6.0&quot;</code></pre>
+python -m pip install &quot;psyki @ https://github.com/psykei/psyki-python/archive/0011a14b7fa17fa93081101259801f5e66fbb362.zip&quot;</code></pre>
           </div>
           <details>
             <summary>Windows PowerShell</summary>
@@ -162,7 +167,7 @@ python -m pip install &quot;psyki==0.6.0&quot;</code></pre>
               </div>
               <pre tabindex="0" aria-label="PowerShell code"><code>py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install &quot;psyki==0.6.0&quot;</code></pre>
+python -m pip install &quot;psyki @ https://github.com/psykei/psyki-python/archive/0011a14b7fa17fa93081101259801f5e66fbb362.zip&quot;</code></pre>
             </div>
           </details>
           <h3 class="step">2. Train with KINS</h3>
@@ -210,7 +215,8 @@ coherent = Injector.max_constraint(base).inject(rules)
             </div>
             <p>
               The last score rises from 0.20 to 0.80.
-              <a href="https://github.com/psykei/psyki-python/blob/main/wiki/output_constraints.md"
+              <a
+                href="https://github.com/psykei/psyki-python/blob/0011a14b7fa17fa93081101259801f5e66fbb362/wiki/output_constraints.md"
                 >Try it on a trainable model ↗</a
               >
             </p>
@@ -310,7 +316,8 @@ coherent = Injector.max_constraint(base).inject(rules)
             A lower gap here came with a 17 percentage point drop in accuracy.
           </p>
           <p>
-            <a href="https://github.com/psykei/psyki-python/blob/main/examples/fauci_fairness.py"
+            <a
+              href="https://github.com/psykei/psyki-python/blob/0011a14b7fa17fa93081101259801f5e66fbb362/examples/fauci_fairness.py"
               >Run the offline comparison ↗</a
             >
           </p>
@@ -327,7 +334,8 @@ coherent = Injector.max_constraint(base).inject(rules)
           <p>
             SP measures the largest gap between group means of predicted probabilities. This rule
             penalizes the part above 0.1 in each batch.
-            <a href="https://github.com/psykei/psyki-python/blob/main/wiki/fairness_constraints.md"
+            <a
+              href="https://github.com/psykei/psyki-python/blob/0011a14b7fa17fa93081101259801f5e66fbb362/wiki/fairness_constraints.md"
               >Try the full example ↗</a
             >
           </p>
@@ -341,18 +349,24 @@ coherent = Injector.max_constraint(base).inject(rules)
         </div>
         <div>
           <div class="resources">
-            <a href="https://github.com/psykei/psyki-python/blob/main/RESEARCH.md"
+            <a
+              href="https://github.com/psykei/psyki-python/blob/0011a14b7fa17fa93081101259801f5e66fbb362/RESEARCH.md"
               >Research guide and applications</a
-            ><a href="https://github.com/psykei/psyki-python/blob/main/wiki/output_constraints.md"
+            ><a
+              href="https://github.com/psykei/psyki-python/blob/0011a14b7fa17fa93081101259801f5e66fbb362/wiki/output_constraints.md"
               >Output constraints and examples</a
-            ><a href="https://github.com/psykei/psyki-python/blob/main/wiki/skilang.md"
+            ><a
+              href="https://github.com/psykei/psyki-python/blob/0011a14b7fa17fa93081101259801f5e66fbb362/wiki/skilang.md"
               >SKI-lang guide</a
-            ><a href="https://github.com/psykei/psyki-python/blob/main/wiki/fauci.md"
+            ><a
+              href="https://github.com/psykei/psyki-python/blob/0011a14b7fa17fa93081101259801f5e66fbb362/wiki/fauci.md"
               >FaUCI guide</a
             ><a
-              href="https://github.com/psykei/psyki-python/blob/main/wiki/fairness_constraints.md"
+              href="https://github.com/psykei/psyki-python/blob/0011a14b7fa17fa93081101259801f5e66fbb362/wiki/fairness_constraints.md"
               >Fairness objectives</a
-            ><a href="https://github.com/psykei/psyki-python/blob/main/CITATION.md">Cite PSyKI</a
+            ><a
+              href="https://github.com/psykei/psyki-python/blob/0011a14b7fa17fa93081101259801f5e66fbb362/CITATION.md"
+              >Cite PSyKI</a
             ><a href="https://github.com/psykei/psyki-python/graphs/contributors">Contributors</a
             ><a href="https://github.com/psykei/psyki-python/issues">Report an issue</a
             ><a
@@ -371,7 +385,10 @@ coherent = Injector.max_constraint(base).inject(rules)
       <div class="links">
         <a href="https://pypi.org/project/psyki/">PyPI ↗</a
         ><a href="https://github.com/psykei/psyki-python/releases">Releases ↗</a
-        ><a href="https://github.com/psykei/psyki-python/blob/main/LICENSE">Apache 2.0 ↗</a>
+        ><a
+          href="https://github.com/psykei/psyki-python/blob/0011a14b7fa17fa93081101259801f5e66fbb362/LICENSE"
+          >Apache 2.0 ↗</a
+        >
       </div>
       <a href="https://psykei.github.io/psyke-python/">Extract rules with PSyKE →</a>
     </footer>
