@@ -1,4 +1,9 @@
-# PSyKI
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/psykei/psyki-python/main/.img/logo-wide-dark.svg">
+    <img src="https://raw.githubusercontent.com/psykei/psyki-python/main/.img/logo-wide.svg" alt="PSyKI" width="301">
+  </picture>
+</h1>
 
 [![PyPI](https://img.shields.io/pypi/v/psyki?label=PyPI)](https://pypi.org/project/psyki/)
 [![Tests](https://github.com/psykei/psyki-python/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/psykei/psyki-python/actions/workflows/check.yml)
