@@ -1,4 +1,10 @@
-<h1 align="center"> PSyKI </h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/psykei/psyki-python/main/.img/logo-wide-dark.svg">
+    <img src="https://raw.githubusercontent.com/psykei/psyki-python/main/.img/logo-wide.svg" alt="PSyKI" width="301">
+  </picture>
+</h1>
+
 <h2 align="center">Platform for Symbolic Knowledge Injection</h2>
 
 [![PyPI version](https://badge.fury.io/py/psyki.svg)](https://badge.fury.io/py/psyki)
