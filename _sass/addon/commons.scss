@@ -725,23 +725,6 @@ $btn-mb: 0.5rem;
     @extend %sidebar-links;
   }
 
-  #avatar {
-    display: block;
-    width: 7rem;
-    height: 7rem;
-    overflow: hidden;
-    box-shadow: var(--avatar-border-color) 0 0 0 2px;
-    transform: translateZ(0); /* fixed the zoom in Safari */
-
-    img {
-      transition: transform 0.5s;
-
-      &:hover {
-        transform: scale(1.2);
-      }
-    }
-  }
-
   .profile-wrapper {
     @include mt-mb(2.5rem);
     @extend %clickable-transition;
@@ -751,21 +734,9 @@ $btn-mb: 0.5rem;
     width: 100%;
   }
 
-  .site-title {
-    font-family: inherit;
-    font-weight: 900;
-    font-size: 1.75rem;
-    line-height: 1.2;
-    letter-spacing: 0.25px;
-    margin-top: 1.25rem;
-    margin-bottom: 0.5rem;
-
-    a {
-      @extend %clickable-transition;
-      @extend %sidebar-link-hover;
-
-      color: var(--site-title-color);
-    }
+  .site-title img {
+    width: 10rem;
+    max-width: 100%;
   }
 
   .site-subtitle {
@@ -1095,6 +1066,10 @@ search {
 } /* #search-results */
 
 #topbar-title {
+  img {
+    height: 2.25rem;
+  }
+
   display: none;
   font-size: 1.1rem;
   font-weight: 600;
@@ -1235,11 +1210,6 @@ search {
         max-width: none;
       }
     }
-  }
-
-  #avatar {
-    width: 5rem;
-    height: 5rem;
   }
 }
 

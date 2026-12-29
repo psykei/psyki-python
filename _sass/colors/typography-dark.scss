@@ -3,6 +3,10 @@
  */
 
 @mixin dark-scheme {
+  .logo-light {
+    display: none;
+  }
+
   /* Framework color */
   --main-bg: rgb(27, 27, 30);
   --mask-bg: rgb(68, 69, 70);
