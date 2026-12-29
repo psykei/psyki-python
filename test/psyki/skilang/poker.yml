@@ -1,0 +1,43 @@
+# Adapted from Listing 3, Matteini et al. (2025), CC BY 4.0.
+# Simplified rank-only classification with a dense neural network.
+data:
+  PokerHand:
+    instance_name: hand
+    features:
+      - &ranks {name: rank1, group: ranks, type: int}
+      - {<<: *ranks, name: rank2}
+      - {<<: *ranks, name: rank3}
+      - {<<: *ranks, name: rank4}
+      - {<<: *ranks, name: rank5}
+    target:
+      name: Class
+      values: [nothing, one_pair, two_pairs]
+learnable:
+  poker_hand:
+    inputs: [PokerHand.features]
+    outputs:
+      - {source: PokerHand.targets, transform: ohe}
+    structure:
+      type: neural_network
+      layers:
+        - {type: dense, size: 3, activation: softmax}
+optimization:
+  epochs: 1
+  optimizer: sgd
+  learning_rate: 0.01
+knowledge:
+  Pair:
+    args: [hand]
+    clause: min_repetitions(2, hand.ranks)
+  TwoPairs:
+    args: [hand]
+    clause: 2 <= sum(r1==r2 for r1,r2 in combs(hand.ranks, 2))
+constraints:
+  - always: poker_hand(hand.features) == hand.Class
+    weight: 1
+  - if: TwoPairs(hand)
+    then: poker_hand(hand.features) == two_pairs
+    weight: 9
+  - if: Pair(hand)
+    then: poker_hand(hand.features) == one_pair
+    weight: 1
