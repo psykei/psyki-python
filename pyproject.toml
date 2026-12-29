@@ -41,3 +41,6 @@ Issues = "https://github.com/psykei/psyki-python/issues"
 
 [tool.setuptools.packages.find]
 include = ["psyki", "psyki.*"]
+
+[tool.pytest.ini_options]
+filterwarnings = ["error:Gradients do not exist for variables:UserWarning"]

@@ -1,6 +1,5 @@
 from typing import Callable
 import tensorflow as tf
-from tensorflow.keras.layers import Maximum
 from tensorflow.keras import Model
 from psyki.logic import *
 from tensorflow.keras.layers import Dense, Concatenate
@@ -248,32 +247,6 @@ class Towell(StructuringFuzzifier):
             return matched(concat(previous_layer)), o
         else:
             raise Exception("Unexpected symbol " + node.op.symbol)
-
-    def _assign_variables(self, mappings, local_mapping, substitutions) -> Any:
-        sub_copy = substitutions
-        loc_copy = local_mapping
-        subs: dict[Variable, tuple[list[Clause], list[Clause]]] = {}
-        layers = []
-        for element in mappings:
-            body, mapping = element
-            layers.append(self._visit(body, loc_copy, sub_copy)[0])
-            for k, v in mapping.items():
-                if k in subs.keys():
-                    subs[k] = (subs[k][0] + [body], subs[k][1] + [v])
-                else:
-                    subs[k] = ([body], [v])
-        for variable, (bodies, values) in subs.items():
-            scores = Concatenate(axis=1)(
-                [self._visit(body, loc_copy, sub_copy)[0] for body in bodies]
-            )
-            choices = Concatenate(axis=1)(
-                [self._visit(value, loc_copy, sub_copy)[0] for value in values]
-            )
-            index = tf.keras.ops.argmax(scores, axis=1, keepdims=True)
-            substitutions[variable] = tf.keras.ops.take_along_axis(
-                choices, index, axis=1
-            )
-        return Maximum()(layers)
 
     def _visit_variable(
         self, node: Variable, local_mapping, substitutions

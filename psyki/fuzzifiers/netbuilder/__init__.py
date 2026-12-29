@@ -136,32 +136,6 @@ class NetBuilder(StructuringFuzzifier):
                     local_args,
                 )
 
-    def _assign_variables(self, mappings, local_mapping, substitutions) -> Any:
-        sub_copy = substitutions
-        loc_copy = local_mapping
-        subs: dict[Variable, tuple[list[Clause], list[Clause]]] = {}
-        layers = []
-        for element in mappings:
-            body, mapping = element
-            layers.append(self._visit(body, loc_copy, sub_copy))
-            for k, v in mapping.items():
-                if k in subs.keys():
-                    subs[k] = (subs[k][0] + [body], subs[k][1] + [v])
-                else:
-                    subs[k] = ([body], [v])
-        for variable, (bodies, values) in subs.items():
-            scores = Concatenate(axis=1)(
-                [self._visit(body, loc_copy, sub_copy) for body in bodies]
-            )
-            choices = Concatenate(axis=1)(
-                [self._visit(value, loc_copy, sub_copy) for value in values]
-            )
-            index = tf.keras.ops.argmax(scores, axis=1, keepdims=True)
-            substitutions[variable] = tf.keras.ops.take_along_axis(
-                choices, index, axis=1
-            )
-        return Maximum()(layers)
-
     def _visit_expression(self, node: Expression, local_mapping, substitutions):
         def concat(layers):
             new_layers = [

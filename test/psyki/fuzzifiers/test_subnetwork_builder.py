@@ -23,8 +23,8 @@ class TestSubnetworkBuilderSimple(unittest.TestCase):
         input_values = constant([3.4, 1.7], dtype=float32, shape=[1, 2])
         predict_no = Model(self.net_input, self.module[0])
         predict_yes = Model(self.net_input, self.module[1])
-        result_no = predict_no.predict(input_values)
-        result_yes = predict_yes.predict(input_values)
+        result_no = predict_no(input_values)
+        result_yes = predict_yes(input_values)
         self.assertEqual(result_no, self.false)
         self.assertEqual(result_yes, self.true)
 
