@@ -4,7 +4,6 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, MinMaxScaler
 from test.resources.data import PATH as DATASET_PATH, create_cache_directory
 
-
 DEFAULT_SEED = 0
 DEFAULT_TEST_SIZE = 0.2
 DEFAULT_VALIDATION_SIZE = 0.2
@@ -26,7 +25,7 @@ class AdultLoader:
             validation_size: float = DEFAULT_VALIDATION_SIZE,
             test_size: float = DEFAULT_TEST_SIZE,
             validation: bool = True,
-        ) -> [pd.DataFrame, pd.DataFrame, pd.DataFrame] or [pd.DataFrame, pd.DataFrame]:
+        ) -> tuple[pd.DataFrame, ...]:
             train_df, test_df = train_test_split(
                 df, test_size=test_size, stratify=df["income"], random_state=self.seed
             )
@@ -48,40 +47,59 @@ class AdultLoader:
             preprocess: bool = True,
             min_max: bool = False,
         ) -> pd.DataFrame:
-            df.income = df.income.apply(
-                lambda x: 0 if x.replace(" ", "") in ("<=50K", "<=50K.") else 1
-            )
-            for column in AdultLoader.duplicate:
-                df = df.drop(columns=[column])
-            if one_hot:
-                for column in AdultLoader.categorical:
-                    df = pd.concat(
-                        [df, pd.get_dummies(df[column], prefix=column)], axis=1
-                    )
-                    df = df.drop(columns=[column])
-            else:
-                for column in AdultLoader.categorical:
-                    df[column] = df[column].astype("category").cat.codes
-            df["Sex"] = df["Sex"].apply(
-                lambda x: (
-                    0 if x in ["Male", " Male", "Male ", " Male ", " Male."] else 1
-                )
-            )
-            # Boolean to float
-            df = df.astype(float)
-            output = df.pop("income")
-            if preprocess:
-                scaler = StandardScaler() if not min_max else MinMaxScaler()
-                new_df = pd.DataFrame(scaler.fit_transform(df))
-                # Put back the values for the binary columns
-                binary_columns = df.columns[df.nunique() == 2]
-                new_df.columns = df.columns
-                for column in binary_columns:
-                    new_df[column] = df[column]
-                df = new_df
+            return self.setup_splits(
+                df, one_hot=one_hot, preprocess=preprocess, min_max=min_max
+            )[0]
 
-            df["income"] = output
-            return df
+        def setup_splits(
+            self,
+            train: pd.DataFrame,
+            *held_out: pd.DataFrame,
+            one_hot: bool = True,
+            preprocess: bool = True,
+            min_max: bool = False,
+        ) -> tuple[pd.DataFrame, ...]:
+            """Fit category codes and scaling on training rows only."""
+            categories = {
+                name: pd.Categorical(train[name]).remove_unused_categories().categories
+                for name in AdultLoader.categorical
+            }
+
+            def encode(raw):
+                frame = raw.drop(columns=AdultLoader.duplicate)
+                for name, levels in categories.items():
+                    # Unknown categories get code -1 or an all-zero indicator row.
+                    codes = levels.get_indexer(raw[name])
+                    frame[name] = (
+                        pd.Categorical.from_codes(codes, categories=levels)
+                        if one_hot
+                        else codes
+                    )
+                if one_hot:
+                    frame = pd.get_dummies(frame, columns=AdultLoader.categorical)
+                frame["Sex"] = frame["Sex"].str.strip().str.rstrip(".").ne("Male")
+                labels = frame.pop("income").str.strip().str.rstrip(".")
+                frame["income"] = labels.ne("<=50K")
+                return frame.astype(float)
+
+            frames = tuple(encode(raw) for raw in (train, *held_out))
+            if preprocess:
+                fitted = frames[0]
+                # Preserve binary features and dummy columns even when a
+                # category occurs in every training row.
+                numeric = [
+                    name
+                    for name in fitted.columns
+                    if name in train.columns
+                    and name not in ("Sex", "income")
+                    and (name not in categories or len(categories[name]) > 2)
+                ]
+                if numeric:
+                    scaler = MinMaxScaler() if min_max else StandardScaler()
+                    scaler.fit(fitted[numeric])
+                    for frame in frames:
+                        frame[numeric] = scaler.transform(frame[numeric])
+            return frames
 
     filename = "adult.csv"
     columns = [
@@ -140,20 +158,17 @@ class AdultLoader:
         one_hot: bool = True,
         preprocess: bool = True,
         min_max: bool = False,
-    ) -> pd.DataFrame or tuple[pd.DataFrame, pd.DataFrame]:
+    ) -> pd.DataFrame | tuple[pd.DataFrame, pd.DataFrame]:
         if all_datasets:
-            df_train, df_test = self.load_all()
-            df = pd.concat([df_train, df_test], axis=0)
-            df = self.processor.setup(
-                df, one_hot=one_hot, preprocess=preprocess, min_max=min_max
+            return self.processor.setup_splits(
+                *self.load_all(),
+                one_hot=one_hot,
+                preprocess=preprocess,
+                min_max=min_max,
             )
-            train, test = df.iloc[: len(df_train),], df.iloc[len(df_train) :,]
-            return train, test
-        else:
-            df = self.load()
-            return self.processor.setup(
-                df, one_hot=one_hot, preprocess=preprocess, min_max=min_max
-            )
+        return self.processor.setup(
+            self.load(), one_hot=one_hot, preprocess=preprocess, min_max=min_max
+        )
 
     def load_preprocessed_split(
         self,
@@ -161,12 +176,12 @@ class AdultLoader:
         all_datasets: bool = True,
         one_hot: bool = True,
         keep_original_split: bool = KEEP_ORIGINAL_SPLIT,
-    ) -> [pd.DataFrame, pd.DataFrame, pd.DataFrame] or [pd.DataFrame, pd.DataFrame]:
-        if all_datasets:
-            train, test = self.load_preprocessed(all_datasets=True, one_hot=one_hot)
-            if keep_original_split:
-                return train, test
-            df = pd.concat([train, test], axis=0)
-        else:
-            df = self.load_preprocessed(one_hot=one_hot)
-        return self.processor.split(df, validation=validation)
+    ) -> tuple[pd.DataFrame, ...]:
+        if all_datasets and keep_original_split:
+            return self.load_preprocessed(all_datasets=True, one_hot=one_hot)
+        df = pd.concat(self.load_all()) if all_datasets else self.load()
+        # The official test file adds a period to each label. Stratify using
+        # the same two labels as the training file before fitting any transform.
+        df = df.assign(income=df["income"].str.strip().str.rstrip("."))
+        splits = self.processor.split(df, validation=validation)
+        return self.processor.setup_splits(*splits, one_hot=one_hot)
