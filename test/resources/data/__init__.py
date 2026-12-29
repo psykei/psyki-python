@@ -86,15 +86,19 @@ class Dataset(ABCMeta):
         )
 
     @classmethod
-    def download(mcs) -> None:
+    def download(mcs, include_test: bool = True) -> None:
         if mcs.need_download and not mcs.is_downloaded:
             d: pd.DataFrame = pd.read_csv(
-                mcs.data_url, sep=r",\s*", header=None, encoding="utf8"
+                mcs.data_url, skipinitialspace=True, header=None, encoding="utf8"
             )
             d.to_csv(PATH / mcs.filename, index=False, header=False)
-        if mcs.data_url_test is not None and not mcs.is_test_downloaded:
+        if (
+            include_test
+            and mcs.data_url_test is not None
+            and not mcs.is_test_downloaded
+        ):
             d: pd.DataFrame = pd.read_csv(
-                mcs.data_url_test, sep=r",\s*", header=None, encoding="utf8"
+                mcs.data_url_test, skipinitialspace=True, header=None, encoding="utf8"
             )
             d.to_csv(PATH / mcs.test_filename, index=False, header=False)
 
@@ -142,7 +146,7 @@ class SpliceJunction(Dataset):
     @staticmethod
     def get_processed_dataset(filename: str) -> pd.DataFrame:
         def _data_to_int(d: pd.DataFrame, mapping: dict[str:int]) -> pd.DataFrame:
-            return d.applymap(lambda x: mapping[x] if x in mapping.keys() else x)
+            return d.map(lambda x: mapping[x] if x in mapping.keys() else x)
 
         def _get_values(mapping: dict[str : set[str]]) -> Iterable[str]:
             result = set()
@@ -222,7 +226,7 @@ class Poker(Dataset):
 
     @staticmethod
     def get_processed_dataset(filename: str) -> pd.DataFrame:
-        data = pd.read_csv(PATH / filename)
+        data = pd.read_csv(PATH / filename, header=None)
         data.columns = Poker.features + ["class"]
         return data
 
@@ -232,7 +236,7 @@ class Iris(Dataset):
     filename = None
     test_filename = None
     knowledge_filename = str(KNOWLEDGE_PATH / "iris.pl")
-    class_mapping = {"setosa": 0, "virginica": 1, "versicolor": 2}
+    class_mapping = {"setosa": 0, "versicolor": 1, "virginica": 2}
     features = ["SepalLength", "SepalWidth", "PetalLength", "PetalWidth"]
     need_download = False
 

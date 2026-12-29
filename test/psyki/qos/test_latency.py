@@ -1,5 +1,5 @@
 import unittest
-from tensorflow.python.framework.random_seed import set_seed
+from tensorflow.keras.utils import set_random_seed as set_seed
 import psyki
 from psyki.qos.latency import Latency
 from psyki.ski import Injector

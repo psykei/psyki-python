@@ -37,7 +37,7 @@ class Theory:
 
     def __init__(
         self,
-        knowledge: list[Formula] or str,
+        knowledge: list[Formula] | str | Path,
         dataset: pd.DataFrame,
         class_mapping: dict[str, int] = None,
     ):
@@ -50,8 +50,13 @@ class Theory:
         """
         from psyki.logic.prolog import TuProlog
 
-        if isinstance(knowledge, str):
-            if Path(knowledge).exists():
+        if isinstance(knowledge, (str, Path)):
+            try:
+                is_file = isinstance(knowledge, Path) or Path(knowledge).is_file()
+            except OSError:
+                # A complete theory may exceed the filesystem's filename limit.
+                is_file = False
+            if is_file:
                 self.formulae: list[Formula] = TuProlog.from_file(knowledge)
             else:
                 try:

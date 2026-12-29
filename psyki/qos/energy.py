@@ -18,14 +18,14 @@ class Energy(Metric):
 
         def __enter__(self):
             self.tracker = OfflineEmissionsTracker(
-                country_iso_code="ITA", log_level="error", save_to_file=False
+                country_iso_code="ITA", log_level="error", output_methods=[]
             )
             self.tracker.start()
 
         def __exit__(self, type=None, value=None, traceback=None):
             self.tracker.stop()
-            # Measure in milliWatt
-            self.energy = self.tracker._total_energy.kWh * 1e6
+            # Convert kWh to mWh
+            self.energy = self.tracker.final_emissions_data.energy_consumed * 1e6
 
         def get_tracked_value(self):
             assert self.energy is not None

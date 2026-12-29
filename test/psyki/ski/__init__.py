@@ -1,15 +1,14 @@
 import unittest
 import numpy as np
 from sklearn.model_selection import train_test_split
-from tensorflow.python.framework.random_seed import set_seed
+from tensorflow.keras.utils import set_random_seed as set_seed
 import psyki
 import pandas as pd
 from datetime import datetime
 from tensorflow.keras import Model
 from psyki.logic import Theory
 from psyki.ski import Injector
-from tensorflow.python.keras.utils.np_utils import to_categorical
-
+from tensorflow.keras.utils import to_categorical
 
 SEED = 0  # Set seed to make sure that the test is reproducible
 TEST_SIZE = 1 / 3  # 1/3 is a fairly common test size
@@ -54,6 +53,11 @@ class TestInjector(unittest.TestCase):
         time = datetime.now()
         educated_copy = educated.copy()
         self.assertIsInstance(educated_copy, Model)
+        for original, cloned in zip(
+            educated.weights, educated_copy.weights, strict=True
+        ):
+            self.assertIsNot(original, cloned)
+            np.testing.assert_array_equal(original.numpy(), cloned.numpy())
         psyki.logger.info(f"test ended in {datetime.now() - time}")
 
     def _test_equivalence_between_predictors(

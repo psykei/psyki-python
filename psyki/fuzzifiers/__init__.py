@@ -6,7 +6,6 @@ from psyki.logic import *
 from pathlib import Path
 from psyki.utils import match_case
 
-
 PATH = Path(__file__).parents[0]
 
 

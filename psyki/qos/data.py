@@ -1,5 +1,5 @@
 import pandas as pd
-from tensorflow.python.framework.random_seed import set_seed
+from tensorflow.keras.utils import set_random_seed as set_seed
 from psyki.qos import Metric
 
 
@@ -41,7 +41,7 @@ class DataEfficiency(Metric):
         epochs1 = training_params["epochs1"]
         epochs2 = training_params["epochs2"]
         callback1 = (
-            training_params["callback"] if "callback1" in training_params else None
+            training_params["callback1"] if "callback1" in training_params else None
         )
         callback2 = (
             training_params["callback2"] if "callback2" in training_params else None
@@ -57,6 +57,7 @@ class DataEfficiency(Metric):
             verbose=verbose,
             callbacks=callback1,
         )
+        set_seed(training_params["seed"])
         predictor2.fit(
             training_params["train_x2"],
             training_params["train_y2"],

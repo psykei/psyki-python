@@ -15,10 +15,10 @@ def evaluate_metric(
     predictor1, predictor2, dataset, metric, additional_params=None
 ) -> float:
     predictor1.compile(
-        optimizer="adam", loss="sparse_categorical_crossentropy", metrics="accuracy"
+        optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"]
     )
     predictor2.compile(
-        optimizer="adam", loss="sparse_categorical_crossentropy", metrics="accuracy"
+        optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"]
     )
     training_params = {
         "x": dataset["train_x"],
