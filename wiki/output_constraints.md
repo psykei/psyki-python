@@ -36,6 +36,24 @@ Keras model. To restore a saved `.keras` model in a new process, import
 `psyki.ski.output_constraints` before calling `keras.models.load_model` so
 Keras can find the registered layers and loss.
 
+## Propositional rules
+
+With the same output mapping, write one formula per line. This parser uses the
+existing PSyKI logical representation and does not start the Prolog parser.
+
+```python
+rules = Theory.from_propositional("cat -> pet\ndog -> pet", labels)
+coherent = Injector.max_constraint(base).inject(rules)
+exclusive = Theory.from_propositional("(cat | dog) -> pet\n!(cat & dog)", labels)
+soft = Injector.semantic_loss(base, weight=0.2).inject(exclusive)
+```
+
+All lines must hold together. Operators in decreasing order of precedence
+are `!` (negation), `&`, `|` and `->` (right-associative implication). Parentheses
+override precedence. Use identifiers from the class mapping and at most
+256 tokens per line. For Max Constraint, use only child-to-parent implications.
+For statistics over groups of examples, use [SKI-lang](skilang.md).
+
 ## Semantic loss
 
 Choose this method for soft constraints. It adds a scalar penalty through

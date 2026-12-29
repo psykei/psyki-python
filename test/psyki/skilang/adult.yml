@@ -1,0 +1,27 @@
+# Adapted from gciatto/skilang tests/resources/adult.yml (5a1e455, Apache-2.0).
+# Reduced columns and Keras architecture follow Listing 2 of Matteini et al.
+data:
+  adult:
+    instances: [person]
+    features:
+      - {name: age, type: int}
+      - name: race
+        values: [White, Asian-Pac-Islander, Amer-Indian-Eskimo, Other, Black]
+    targets:
+      - {name: income, values: ['<=50K', '>50K']}
+learnables:
+  over50k:
+    inputs: [adult.features]
+    outputs:
+      - {source: adult.targets, transform: ordinal}
+    structure:
+      type: neural_network
+      layers:
+        - {type: dense, size: 128, activation: relu}
+        - {type: dense, size: 1, activation: sigmoid}
+optimization:
+  batch_size: 256
+  epochs: 1
+constraints:
+  - always: over50k(adult.features) == adult.income
+  - global: SP(adult.race,over50k(adult.features))<=0.1

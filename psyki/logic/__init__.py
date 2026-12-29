@@ -48,9 +48,9 @@ class Theory:
         @param dataset: dataset containing the domain data.
         @param class_mapping: optional, mapping between class names and class indices.
         """
-        from psyki.logic.prolog import TuProlog
-
         if isinstance(knowledge, (str, Path)):
+            from psyki.logic.prolog import TuProlog
+
             try:
                 is_file = isinstance(knowledge, Path) or Path(knowledge).is_file()
             except OSError:
@@ -74,6 +74,17 @@ class Theory:
             }
         else:
             self.class_mapping: dict[str, int] = class_mapping
+
+    @classmethod
+    def from_propositional(cls, rules: str, class_mapping: dict[str, int]) -> Theory:
+        """Parse one output constraint per line using !, &, |, parentheses and ->.
+
+        For instance, "cat -> pet" expresses a label hierarchy. A standalone
+        formula such as "!(cat & dog)" must hold for every example.
+        """
+        from psyki.logic.propositional import parse
+
+        return cls(parse(rules, class_mapping), pd.DataFrame(), dict(class_mapping))
 
     def __add__(self, other: Theory):
         """

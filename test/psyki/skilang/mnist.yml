@@ -1,0 +1,24 @@
+# Adapted from Listing 1, Matteini et al. (2025), CC BY 4.0.
+# Quote the tensor type for valid flow-style YAML. Limit training to one epoch.
+data:
+  MNIST:
+    instances: [x1, x2]
+    features:
+      - {name: image, type: 'tensor2d(28, 28)'}
+    targets:
+      - {name: value, values: 0..9}
+learnables:
+  digit:
+    inputs: [MNIST.features]
+    outputs:
+      - {source: MNIST.targets, transform: ohe}
+    structure:
+      type: neural_network
+      layers:
+        - {type: dense, size: 128, activation: relu}
+        - {type: dense, size: 64, activation: relu}
+        - {type: dense, size: 10, activation: softmax}
+optimization:
+  epochs: 1
+constraints:
+  - always: digit(x1)+digit(x2) == x1.value+x2.value
