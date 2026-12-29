@@ -1,8 +1,7 @@
 from __future__ import annotations
 from tensorflow.keras import Model
 from psyki.qos import Metric
-from tensorflow.python.profiler.model_analyzer import profile
-from tensorflow.python.profiler.option_builder import ProfileOptionBuilder
+from tensorflow.compat.v1.profiler import profile, ProfileOptionBuilder
 import tensorflow as tf
 
 

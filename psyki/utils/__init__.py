@@ -8,7 +8,6 @@ from tensorflow.keras.models import clone_model
 from tensorflow.keras.layers import Concatenate
 from tensorflow import Tensor
 
-
 A = TypeVar("A")
 
 
@@ -22,22 +21,22 @@ def concat(layer):
     return Concatenate(axis=1)(layer)
 
 
-@tf.function
+@tf.keras.utils.register_keras_serializable(package="psyki")
 def eta(x: Tensor) -> Tensor:
     return minimum(1.0, maximum(0.0, x))
 
 
-@tf.function
+@tf.keras.utils.register_keras_serializable(package="psyki")
 def eta_abs(x: Tensor) -> Tensor:
     return eta(abs(x))
 
 
-@tf.function
+@tf.keras.utils.register_keras_serializable(package="psyki")
 def eta_abs_one(x: Tensor) -> Tensor:
     return eta(abs(x - 1.0))
 
 
-@tf.function
+@tf.keras.utils.register_keras_serializable(package="psyki")
 def eta_one_abs(x: Tensor) -> Tensor:
     return eta(1.0 - abs(x))
 
@@ -48,8 +47,7 @@ def model_deep_copy(predictor: Model) -> Model:
     """
     new_predictor = clone_model(predictor)
     old_weights = predictor.get_weights()
-    if len(old_weights) == len(new_predictor.get_weights()):
-        new_predictor.set_weights(old_weights)
+    new_predictor.set_weights(old_weights)
     return new_predictor
 
 

@@ -1,11 +1,14 @@
 from __future__ import annotations
 from abc import abstractmethod
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from psyki.utils import model_deep_copy
 from tensorflow.keras import Model
 from tensorflow.keras.utils import custom_object_scope
 from psyki.logic import Theory
 from pathlib import Path
+
+if TYPE_CHECKING:
+    from psyki.ski.output_constraints import MaxConstraint
 
 
 PATH = Path(__file__).parents[0]
@@ -49,48 +52,31 @@ class Injector:
 
         return KBANN(model, fuzzifier, omega, gamma)
 
+    @staticmethod
+    def semantic_loss(model: Model, weight: float = 1.0) -> Injector:
+        """Penalize the negative log probability of satisfying the output rules."""
+        from psyki.ski.output_constraints import SemanticLoss
+
+        return SemanticLoss(model, weight)
+
+    @staticmethod
+    def max_constraint(model: Model) -> MaxConstraint:
+        """Enforce child-to-parent implications on multi-label probabilities."""
+        from psyki.ski.output_constraints import MaxConstraint
+
+        return MaxConstraint(model)
+
 
 class EnrichedModel(Model):
-    def _restore_from_tensors(self, restored_tensors):
-        return super()._restore_from_tensors(restored_tensors)
-
-    def _serialize_to_tensors(self):
-        super()._serialize_to_tensors()
+    """Functional predictor with the custom objects needed to clone its layers."""
 
     def __init__(self, original_predictor: Model, custom_objects: dict):
-        super(EnrichedModel, self).__init__(
-            original_predictor.inputs, original_predictor.outputs
-        )
+        super().__init__(original_predictor.input, original_predictor.output)
         self.custom_objects = custom_objects
 
-    def call(self, inputs, training=None, mask=None):
-        return super().call(inputs, training, mask)
-
-    def get_config(self):
-        pass
+    def _copy_graph(self) -> Model:
+        with custom_object_scope(self.custom_objects):
+            return model_deep_copy(Model(self.input, self.output))
 
     def copy(self) -> EnrichedModel:
-        with custom_object_scope(self.custom_objects):
-            # return EnrichedModel(model_deep_copy(self), self.custom_objects)
-            return EnrichedModel(self, self.custom_objects)
-
-    def save(
-        self,
-        filepath,
-        overwrite=True,
-        include_optimizer=True,
-        save_format=None,
-        signatures=None,
-        options=None,
-        save_traces=True,
-    ):
-        with custom_object_scope(self.custom_objects):
-            super().save(
-                filepath,
-                overwrite,
-                include_optimizer,
-                save_format,
-                signatures,
-                options,
-                save_traces,
-            )
+        return EnrichedModel(self._copy_graph(), self.custom_objects)

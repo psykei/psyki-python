@@ -1,11 +1,11 @@
 from __future__ import annotations
 from typing import List, Callable
-from tensorflow.keras import Model
+from tensorflow.keras import Model, ops
+from tensorflow.keras.layers import Concatenate, Maximum
 from psyki import logic
 from psyki.logic import *
 from pathlib import Path
 from psyki.utils import match_case
-
 
 PATH = Path(__file__).parents[0]
 
@@ -280,6 +280,26 @@ class StructuringFuzzifier(DatalogFuzzifier, ABC):
     """
     A fuzzifier that encodes logic formulae into new sub parts of the predictors which mimic the logic formulae.
     """
+
+    def _assign_variables(self, mappings, local_mapping, substitutions):
+        """Use the highest-scoring clause for each row and all its assignments."""
+
+        def tensor(node):
+            result = self._visit(node, local_mapping, substitutions)
+            # Towell also returns a connection weight.
+            return result[0] if isinstance(result, tuple) else result
+
+        layers = [tensor(body) for body, _ in mappings]
+        # Share the body layers with the returned maximum. Duplicating them
+        # under argmax alone leaves their trainable weights without gradients.
+        scores = Concatenate(axis=1)(layers)
+        index = ops.argmax(scores, axis=1, keepdims=True)
+        for variable in mappings[0][1]:
+            choices = Concatenate(axis=1)(
+                [tensor(values[variable]) for _, values in mappings]
+            )
+            substitutions[variable] = ops.take_along_axis(choices, index, axis=1)
+        return Maximum()(layers)
 
     def visit(self, rules: List[Formula]) -> Any:
         super().visit(rules)

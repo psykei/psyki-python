@@ -1,4 +1,3 @@
-import copy
 from typing import Callable
 import tensorflow as tf
 from tensorflow.keras.layers import Concatenate
@@ -26,8 +25,6 @@ class KBANN(Injector):
         @param omega: hyperparameter of the algorithm, it may highly impact on the performance
         @param gamma: weight for the constraining variant of the algorithm. If 0 no constrain is applied.
         """
-        # TODO: analyse this warning that sometimes comes out, this should not be armful.
-        tf.get_logger().setLevel("ERROR")
         self._fuzzifier_name = fuzzifier
         self.omega = omega
         self._predictor = predictor
@@ -38,7 +35,7 @@ class KBANN(Injector):
             super().__init__(model, custom_objects)
             self.custom_objects = custom_objects
             self.gamma = gamma
-            self.init_weights = copy.deepcopy(self.weights)
+            self.init_weights = [tf.identity(w) for w in self.weights]
 
         class CustomLoss(Loss):
             def __init__(
@@ -71,8 +68,11 @@ class KBANN(Injector):
 
         def copy(self) -> EnrichedModel:
             with custom_object_scope(self.custom_objects):
-                # model = model_deep_copy(self)
-                return KBANN.ConstrainedModel(self, self.gamma, self.custom_objects)
+                clone = KBANN.ConstrainedModel(
+                    self._copy_graph(), self.gamma, self.custom_objects
+                )
+                clone.init_weights = list(self.init_weights)
+                return clone
 
         def loss_function(self, original_function: Callable) -> Callable:
             return self.CustomLoss(
@@ -82,9 +82,9 @@ class KBANN(Injector):
     def inject(self, theory: Theory) -> Model:
         self._clear()
         fuzzifier = Fuzzifier.get(self._fuzzifier_name)(
-            [self._predictor.input, theory.feature_mapping, self.omega]
+            [self._predictor.inputs[0], theory.feature_mapping, self.omega]
         )
-        predictor_input: Tensor = self._predictor.input
+        predictor_input: Tensor = self._predictor.inputs[0]
         modules: list[Tensor] = fuzzifier.visit(theory.formulae)
         x = Concatenate(axis=1)(modules)
         # return self._fuzzifier.enriched_model(Model(predictor_input, x))

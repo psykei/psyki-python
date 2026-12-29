@@ -40,6 +40,7 @@ class EarlyStopping(Callback):
         model_name: str = "",
         verbose: bool = False,
     ):
+        super().__init__()
         self.threshold = threshold
         self.patience = patience
         self.model_name = model_name
@@ -51,15 +52,14 @@ class EarlyStopping(Callback):
             logs = {}
         if self.verbose:
             print("Epoch {} ==> Logs: {}".format(epoch, logs))
-        if "val_acc" in logs and logs["val_acc"] is not None:
-            if logs["val_acc"] > self.threshold:
-                self.wait += 1
-                if self.wait >= self.patience:
-                    if self.verbose:
-                        print(
-                            "Accuracy in model {} reached over the test set."
-                            " Stopping training at epoch {}...".format(
-                                self.model_name, epoch
-                            )
-                        )
-                self.model.stop_training = True
+        accuracy = logs.get("val_accuracy", logs.get("val_acc"))
+        if accuracy is None or accuracy <= self.threshold:
+            self.wait = 0
+            return
+        self.wait += 1
+        if self.wait >= self.patience:
+            if self.verbose:
+                print(
+                    f"Stopping {self.model_name} at epoch {epoch} after {self.wait} qualifying epochs"
+                )
+            self.model.stop_training = True

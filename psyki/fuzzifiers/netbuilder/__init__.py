@@ -1,18 +1,18 @@
 from __future__ import annotations
 from collections.abc import Callable
 from tensorflow.keras import Model
-from tensorflow import Tensor, maximum
+from tensorflow import Tensor
+from tensorflow.keras.ops import maximum
 from tensorflow.keras.layers import (
     Minimum,
     Maximum,
     Dense,
     Concatenate,
     Dot,
-    Lambda,
     Layer,
 )
 import tensorflow as tf
-from tensorflow import squeeze, gather, stack, transpose, argmax
+from tensorflow import argmax
 from tensorflow.keras.initializers import Ones, constant, Zeros
 from psyki.logic import *
 from psyki.fuzzifiers import StructuringFuzzifier
@@ -96,22 +96,11 @@ class NetBuilder(StructuringFuzzifier):
                         raise Exception(
                             "Variable " + str(arg) + " does not match any feature"
                         )
-            if output_value is not None and not output_value[0].isupper():
-                if output_value not in self.classes.keys():
-                    self.classes[output_value] = self._visit(
-                        rhs, local_mapping, substitutions
-                    )
-                    self.class_call[output_value] = self._visit(
-                        rhs, local_mapping, substitutions
-                    )
-                else:
-                    incomplete_rule: Tensor = self.class_call[output_value]
-                    self.classes[output_value] = maximum(
-                        incomplete_rule, self._visit(rhs, local_mapping, substitutions)
-                    )
-                    self.class_call[output_value] = maximum(
-                        incomplete_rule, self._visit(rhs, local_mapping, substitutions)
-                    )
+            rule = self._visit(rhs, local_mapping, substitutions)
+            if output_value in self.classes:
+                rule = maximum(self.classes[output_value], rule)
+            self.classes[output_value] = rule
+            self.class_call[output_value] = rule
         else:
             # All variables are considered not ground.
             not_grounded: list[Variable] = [
@@ -146,40 +135,6 @@ class NetBuilder(StructuringFuzzifier):
                     ),
                     local_args,
                 )
-
-    def _assign_variables(self, mappings, local_mapping, substitutions) -> Any:
-        sub_copy = substitutions
-        loc_copy = local_mapping
-        subs: dict[Variable, tuple[list[Clause], list[Clause]]] = {}
-        layers = []
-        for element in mappings:
-            body, mapping = element
-            layers.append(self._visit(body, loc_copy, sub_copy))
-            for k, v in mapping.items():
-                if k in subs.keys():
-                    subs[k] = (subs[k][0] + [body], subs[k][1] + [v])
-                else:
-                    subs[k] = ([body], [v])
-        for k, v in subs.items():
-
-            def index(v):
-                return argmax([self._visit(b, loc_copy, sub_copy) for b in v], axis=0)
-
-            def subs(v, idx):
-                return gather(
-                    transpose(
-                        squeeze(
-                            stack([self._visit(w, loc_copy, sub_copy) for w in v]),
-                            axis=2,
-                        )
-                    ),
-                    idx,
-                    axis=1,
-                    batch_dims=1,
-                )
-
-            substitutions[k] = subs(v[1], index(v[0]))
-        return Maximum()(layers)
 
     def _visit_expression(self, node: Expression, local_mapping, substitutions):
         def concat(layers):
@@ -221,7 +176,7 @@ class NetBuilder(StructuringFuzzifier):
                 Equal.symbol,
                 Dense(
                     1,
-                    kernel_initializer=constant([1, -1]),
+                    kernel_initializer=constant([[1], [-1]]),
                     trainable=self._trainable,
                     activation=eta_one_abs,
                 ),
@@ -230,7 +185,7 @@ class NetBuilder(StructuringFuzzifier):
                 Less.symbol,
                 Dense(
                     1,
-                    kernel_initializer=constant([-1, 1]),
+                    kernel_initializer=constant([[-1], [1]]),
                     trainable=self._trainable,
                     bias_initializer=constant([0.5]),
                     activation=eta,
@@ -240,7 +195,7 @@ class NetBuilder(StructuringFuzzifier):
                 LessEqual.symbol,
                 Dense(
                     1,
-                    kernel_initializer=constant([-1, 1]),
+                    kernel_initializer=constant([[-1], [1]]),
                     trainable=self._trainable,
                     bias_initializer=constant([1.0]),
                     activation=eta,
@@ -250,7 +205,7 @@ class NetBuilder(StructuringFuzzifier):
                 Greater.symbol,
                 Dense(
                     1,
-                    kernel_initializer=constant([1, -1]),
+                    kernel_initializer=constant([[1], [-1]]),
                     trainable=self._trainable,
                     bias_initializer=constant([0.5]),
                     activation=eta,
@@ -260,7 +215,7 @@ class NetBuilder(StructuringFuzzifier):
                 GreaterEqual.symbol,
                 Dense(
                     1,
-                    kernel_initializer=constant([1, -1]),
+                    kernel_initializer=constant([[1], [-1]]),
                     trainable=self._trainable,
                     bias_initializer=constant([1.0]),
                     activation=eta,
@@ -290,11 +245,11 @@ class NetBuilder(StructuringFuzzifier):
             grounding = local_mapping[node]
             if isinstance(grounding, Variable):
                 if grounding.name in self.feature_mapping.keys():
-                    return Lambda(
-                        lambda x: gather(
-                            x, [self.feature_mapping[grounding.name]], axis=1
-                        )
-                    )(self.predictor_input)
+                    return tf.keras.ops.take(
+                        self.predictor_input,
+                        [self.feature_mapping[grounding.name]],
+                        axis=1,
+                    )
                 else:
                     return self._visit_variable(grounding, local_mapping, substitutions)
             else:

@@ -21,9 +21,6 @@ from psyki.ski import EnrichedModel
 from psyki.utils import eta
 
 
-tf.experimental.numpy.experimental_enable_numpy_behavior()
-
-
 class Lukasiewicz(ConstrainingFuzzifier):
     """
     Fuzzifier that implements a mapping from crispy logic knowledge into a continuous interpretation inspired by the
@@ -164,7 +161,7 @@ class Lukasiewicz(ConstrainingFuzzifier):
             (Equal.symbol, lambda x: eta(abs(l(x) - r(x)))),
             (Less.symbol, lambda x: eta(constant(0.5) + l(x) - r(x))),
             (LessEqual.symbol, lambda x: eta(l(x) - r(x))),
-            (Greater.symbol, lambda x: eta(constant(0.5) + l(x) - r(x))),
+            (Greater.symbol, lambda x: eta(constant(0.5) + r(x) - l(x))),
             (GreaterEqual.symbol, lambda x: eta(r(x) - l(x))),
             (Plus.symbol, lambda x: l(x) + r(x)),
             (Multiplication.symbol, lambda x: l(x) * r(x)),
@@ -187,36 +184,35 @@ class Lukasiewicz(ConstrainingFuzzifier):
                     subs[k] = (subs[k][0] + [body], subs[k][1] + [v])
                 else:
                     subs[k] = ([body], [v])
-        for k, v in subs.items():
-            index: Callable = lambda l: tf.argmin(
-                [self._visit(b, local_mapping, substitutions)(l) for b in v[0]]
+
+        def evaluate(functions, x):
+            # One score per clause and example. Broadcast literal assignments
+            # over the batch so that each row can choose its own substitution.
+            return tf.stack(
+                [
+                    tf.broadcast_to(tf.cast(f(x), tf.float32), [tf.shape(x)[0]])
+                    for f in functions
+                ],
+                axis=1,
             )
 
-            def select_sub(layer, values, idx):
-                if len(substitutions) <= 1:
-                    return tf.gather(
-                        tf.convert_to_tensor(
-                            [
-                                self._visit(w, local_mapping, substitutions)(layer)
-                                for w in values
-                            ]
-                        ).T,
-                        idx,
-                        batch_dims=1,
-                    )
-                else:
-                    return tf.gather(
-                        tf.convert_to_tensor(
-                            [
-                                self._visit(w, local_mapping, substitutions)(layer)
-                                for w in values
-                            ]
-                        ).T,
-                        idx,
-                    )
+        def selector(bodies, values):
+            scores = [
+                self._visit(body, local_mapping, substitutions) for body in bodies
+            ]
+            choices = [
+                self._visit(value, local_mapping, substitutions) for value in values
+            ]
 
-            substitutions[k] = lambda l: select_sub(l, v[1], index(l))
-        return lambda l: eta(tf.reduce_min([layer(l) for layer in layers]))
+            def select(x):
+                indices = tf.argmin(evaluate(scores, x), axis=1)
+                return tf.gather(evaluate(choices, x), indices, batch_dims=1)
+
+            return select
+
+        for variable, (bodies, values) in subs.items():
+            substitutions[variable] = selector(bodies, values)
+        return lambda x: eta(tf.reduce_min(evaluate(layers, x), axis=1))
 
     def _visit_variable(self, node: Variable, local_mapping, substitutions):
         if node in substitutions.keys():

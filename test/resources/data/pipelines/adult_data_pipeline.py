@@ -52,13 +52,13 @@ class AdultLoader:
                 lambda x: 0 if x.replace(" ", "") in ("<=50K", "<=50K.") else 1
             )
             for column in AdultLoader.duplicate:
-                df.drop([column], axis=1, inplace=True)
+                df = df.drop(columns=[column])
             if one_hot:
                 for column in AdultLoader.categorical:
                     df = pd.concat(
                         [df, pd.get_dummies(df[column], prefix=column)], axis=1
                     )
-                    df.drop([column], axis=1, inplace=True)
+                    df = df.drop(columns=[column])
             else:
                 for column in AdultLoader.categorical:
                     df[column] = df[column].astype("category").cat.codes

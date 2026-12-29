@@ -28,17 +28,18 @@ class KILL(Injector):
         ):
             self._constraints = constraints
             self._input_shape = original_predictor.input_shape
-            predictor_output = original_predictor.layers[-1].output
-            x = Concatenate(axis=1)([original_predictor.input, predictor_output])
-            x = Lambda(self._cost, original_predictor.output.shape)(x)
-            model = Model(original_predictor.inputs, x)
+            predictor_output = original_predictor.outputs[0]
+            x = Concatenate(axis=1)([original_predictor.inputs[0], predictor_output])
+            x = Lambda(self._cost, original_predictor.output_shape[1:])(x)
+            model = Model(original_predictor.inputs[0], x)
             super().__init__(model, custom_objects)
+            self._unconstrained_output = predictor_output
 
         def remove_constraints(self) -> Model:
             """
             Remove the lambda layer obtained by the injected knowledge.
             """
-            return Model(self.input, self.layers[-3].output)
+            return Model(self.input, self._unconstrained_output)
 
         def copy(self) -> EnrichedModel:
             with custom_object_scope(self.custom_objects):
@@ -54,7 +55,6 @@ class KILL(Injector):
             return y * (1 + cost)
 
     def inject(self, theory: Theory) -> Model:
-        self._clear()
         fuzzifier = Fuzzifier.get(self._fuzzifier_name)(
             [theory.class_mapping, theory.feature_mapping]
         )
@@ -65,6 +65,3 @@ class KILL(Injector):
         return self.ConstrainedModel(
             model_deep_copy(self._predictor), fuzzy_functions, fuzzifier.custom_objects
         )
-
-    def _clear(self):
-        self._predictor: Model = model_deep_copy(self._predictor)

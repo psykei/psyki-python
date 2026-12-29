@@ -1,13 +1,7 @@
-FROM python:3.9
+FROM python:3.12-slim-bookworm
 ARG PSYKI_VERSION
 EXPOSE 8888
-RUN apt update; apt install -y -q openjdk-17-jdk
-RUN pip install jupyter
-RUN pip install psyki==$PSYKI_VERSION
-RUN mkdir -p /root/.jupyter
-ENV JUPYTER_CONF_FILE /root/.jupyter/jupyter_notebook_config.py
-RUN echo "c.NotebookApp.allow_origin = '*'" > $JUPYTER_CONF_FILE
-RUN echo "c.NotebookApp.ip = '0.0.0.0'" >> $JUPYTER_CONF_FILE
-RUN mkdir -p /notebook
+RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless && apt-get clean
+RUN python -m pip install --no-cache-dir jupyter "psyki==$PSYKI_VERSION"
 WORKDIR /notebook
-CMD jupyter notebook --allow-root --no-browser
+CMD ["jupyter", "notebook", "--allow-root", "--no-browser", "--ip=0.0.0.0"]

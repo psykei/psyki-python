@@ -1,12 +1,9 @@
 from typing import Callable
 import tensorflow as tf
-from tensorflow.keras.layers import Maximum
 from tensorflow.keras import Model
-from tensorflow import argmax, stack
-from tensorflow import gather, squeeze, transpose
 from psyki.logic import *
-from tensorflow.keras.layers import Dense, Lambda, Concatenate
-from tensorflow import Tensor, sigmoid
+from tensorflow.keras.layers import Dense, Concatenate
+from tensorflow import Tensor
 from tensorflow.keras.initializers import constant, Zeros
 from psyki.fuzzifiers import StructuringFuzzifier
 from psyki.logic.operators import (
@@ -45,25 +42,21 @@ class Towell(StructuringFuzzifier):
         self._class_calls: dict[str, list[Tensor]] = {}
         self._trainable = False
 
-    class CustomDense(Dense):
-        def _serialize_to_tensors(self):
-            super()._serialize_to_tensors()
-
-        def _restore_from_tensors(self, restored_tensors):
-            return super()._restore_from_tensors(restored_tensors)
-
-        def __init__(self, kernel_initializer, trainable, bias_initializer, **kwargs):
-            super().__init__(
-                units=1,
-                activation=self.logistic_function,
-                kernel_initializer=kernel_initializer,
-                bias_initializer=bias_initializer,
-                trainable=trainable,
-                use_bias=False,
-            )
-
-        def logistic_function(self, x: Tensor):
-            return sigmoid(x - self.bias_initializer.value)
+    @staticmethod
+    def CustomDense(kernel_initializer, trainable, bias_initializer):
+        # Keep the threshold fixed even when the incoming weights are trainable.
+        return tf.keras.Sequential(
+            [
+                Dense(
+                    1,
+                    kernel_initializer=kernel_initializer,
+                    trainable=trainable,
+                    use_bias=False,
+                ),
+                tf.keras.layers.Rescaling(scale=1.0, offset=-bias_initializer.value),
+                tf.keras.layers.Activation("sigmoid"),
+            ]
+        )
 
     @staticmethod
     def enriched_model(model: Model) -> EnrichedModel:
@@ -112,7 +105,7 @@ class Towell(StructuringFuzzifier):
                     # new weights
                     w = len(self._class_calls[output_value]) * [self.omega]
                     neuron = Towell.CustomDense(
-                        kernel_initializer=constant(w),
+                        kernel_initializer=constant([[weight] for weight in w]),
                         trainable=self._trainable,
                         bias_initializer=constant(0.5 * self.omega),
                     )
@@ -155,7 +148,7 @@ class Towell(StructuringFuzzifier):
                     [l(m)(s) for l in self._class_calls[predicate_name]]
                 )
                 predicate: Callable = lambda m: lambda s: Towell.CustomDense(
-                    kernel_initializer=constant(w),
+                    kernel_initializer=constant([[weight] for weight in w]),
                     trainable=self._trainable,
                     bias_initializer=constant(0.5 * self.omega),
                 )(layers(m)(s))
@@ -185,7 +178,7 @@ class Towell(StructuringFuzzifier):
             (
                 Disjunction.symbol,
                 Towell.CustomDense(
-                    kernel_initializer=constant(w),
+                    kernel_initializer=constant([[weight] for weight in w]),
                     trainable=self._trainable,
                     bias_initializer=constant(0.5 * o),
                 ),
@@ -193,7 +186,7 @@ class Towell(StructuringFuzzifier):
             (
                 Conjunction.symbol,
                 Towell.CustomDense(
-                    kernel_initializer=constant(w),
+                    kernel_initializer=constant([[weight] for weight in w]),
                     trainable=self._trainable,
                     bias_initializer=self._compute_bias(w),
                 ),
@@ -202,7 +195,7 @@ class Towell(StructuringFuzzifier):
                 Equal.symbol,
                 Dense(
                     1,
-                    kernel_initializer=constant([1, -1]),
+                    kernel_initializer=constant([[1], [-1]]),
                     trainable=self._trainable,
                     activation=eta_one_abs,
                 ),
@@ -211,7 +204,7 @@ class Towell(StructuringFuzzifier):
                 Less.symbol,
                 Dense(
                     1,
-                    kernel_initializer=constant([-1, 1]),
+                    kernel_initializer=constant([[-1], [1]]),
                     trainable=self._trainable,
                     bias_initializer=constant([0.5]),
                     activation=eta,
@@ -221,7 +214,7 @@ class Towell(StructuringFuzzifier):
                 LessEqual.symbol,
                 Dense(
                     1,
-                    kernel_initializer=constant([-1, 1]),
+                    kernel_initializer=constant([[-1], [1]]),
                     trainable=self._trainable,
                     bias_initializer=constant([1.0]),
                     activation=eta,
@@ -231,7 +224,7 @@ class Towell(StructuringFuzzifier):
                 Greater.symbol,
                 Dense(
                     1,
-                    kernel_initializer=constant([1, -1]),
+                    kernel_initializer=constant([[1], [-1]]),
                     trainable=self._trainable,
                     bias_initializer=constant([0.5]),
                     activation=eta,
@@ -241,7 +234,7 @@ class Towell(StructuringFuzzifier):
                 GreaterEqual.symbol,
                 Dense(
                     1,
-                    kernel_initializer=constant([1, -1]),
+                    kernel_initializer=constant([[1], [-1]]),
                     trainable=self._trainable,
                     bias_initializer=constant([1.0]),
                     activation=eta,
@@ -254,42 +247,6 @@ class Towell(StructuringFuzzifier):
             return matched(concat(previous_layer)), o
         else:
             raise Exception("Unexpected symbol " + node.op.symbol)
-
-    def _assign_variables(self, mappings, local_mapping, substitutions) -> Any:
-        sub_copy = substitutions
-        loc_copy = local_mapping
-        subs: dict[Variable, tuple[list[Clause], list[Clause]]] = {}
-        layers = []
-        for element in mappings:
-            body, mapping = element
-            layers.append(self._visit(body, loc_copy, sub_copy)[0])
-            for k, v in mapping.items():
-                if k in subs.keys():
-                    subs[k] = (subs[k][0] + [body], subs[k][1] + [v])
-                else:
-                    subs[k] = ([body], [v])
-        for k, v in subs.items():
-
-            def index(v):
-                return argmax(
-                    [self._visit(b, loc_copy, sub_copy)[0] for b in v], axis=0
-                )
-
-            def subs(v, idx):
-                return gather(
-                    transpose(
-                        squeeze(
-                            stack([self._visit(w, loc_copy, sub_copy)[0] for w in v]),
-                            axis=2,
-                        )
-                    ),
-                    idx,
-                    axis=1,
-                    batch_dims=1,
-                )
-
-            substitutions[k] = subs(v[1], index(v[0]))
-        return Maximum()(layers)
 
     def _visit_variable(
         self, node: Variable, local_mapping, substitutions
@@ -304,11 +261,11 @@ class Towell(StructuringFuzzifier):
             if isinstance(grounding, Variable):
                 if grounding.name in self.feature_mapping.keys():
                     return (
-                        Lambda(
-                            lambda x: gather(
-                                x, [self.feature_mapping[grounding.name]], axis=1
-                            )
-                        )(self.predictor_input),
+                        tf.keras.ops.take(
+                            self.predictor_input,
+                            [self.feature_mapping[grounding.name]],
+                            axis=1,
+                        ),
                         self.omega,
                     )
                 else:
@@ -397,7 +354,7 @@ class Towell(StructuringFuzzifier):
                 new_previous_layers.append(element)
         bias_initializer = constant(int(m.value) - 0.5 * self.omega)
         layer = Towell.CustomDense(
-            kernel_initializer=constant(w),
+            kernel_initializer=constant([[weight] for weight in w]),
             trainable=self._trainable,
             bias_initializer=bias_initializer,
         )(concat(new_previous_layers))
