@@ -3,6 +3,7 @@
 source "https://rubygems.org"
 
 gem "jekyll-theme-chirpy", "~> 6.2", ">= 6.2.2"
+gem "bigdecimal" # Required by Liquid on Ruby 3.4 and later
 
 group :test do
   gem "html-proofer", "~> 4.4"
