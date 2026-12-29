@@ -1,4 +1,2 @@
-include VERSION
-include requirements.txt
-exclude test/*
-exclude main.py
+include RESEARCH.md
+prune test

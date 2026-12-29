@@ -1,78 +1,50 @@
 name: deploy
 on:
-  workflow_run:
-    workflows:
-      - check
-    types:
-      - completed
-    branches:
-      - master
-      - main
-      - develop
-  workflow_dispatch:
-env:
-  PROJECT_NAME: psyki-python
-  WORKFLOW: deploy
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
 jobs:
-  deploy:
+  validate:
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    name: Deploy on PyPI and create release
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # all history
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check release commit and version
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          python3 -c 'import os, tomllib, pathlib, sys
+          version = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"]
+          sys.exit(0 if version == os.environ["GITHUB_REF_NAME"] else "Tag and package version differ")'
 
-      - name: Get All Tags
-        run: git fetch --tags -f
+  check:
+    needs: validate
+    uses: ./.github/workflows/check.yml
 
-      - name: Get Python Version
-        id: get-python-version
-        run: echo "version=$(cat .python-version)" >> $GITHUB_OUTPUT
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/setup-python@v7
         with:
-          python-version: ${{ steps.get-python-version.outputs.version }}
-
-      - name: Restore Python dependencies
-        run: pip install -r requirements.txt
-
-      - name: Change default logging level
-        run: sed -i -e 's/DEBUG/WARN/g' psyki/__init__.py
-
-      - name: Pack
-        run: python -m build
-
-      - name: Archive Dist Artifacts
-        if: failure() || success()
-        uses: actions/upload-artifact@v4
+          python-version: '3.12'
+      - uses: actions/download-artifact@v8
         with:
           name: dist
-          path: './dist'
-
-      - name: Upload
-        run: python -m twine upload dist/*
+          path: dist
+      - run: python -m pip install twine
+      - name: Publish distributions on PyPI
+        run: python -m twine upload --non-interactive dist/*
         env:
-          TWINE_USERNAME: ${{ secrets.PYPI_USERNAME }}
-          TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
-
-      - name: Get Version
-        id: get-version
-        run: echo "version=$(python setup.py get_project_version | tail -n 1)" >> $GITHUB_OUTPUT
-
-      - name: Release Assets
-        id: upload-release-assets
-        run: |
-          set -x
-          ASSETS=()
-          for A in dist/*; do
-            ASSETS+=("-a" "$A")
-            echo "Releasing $A"
-          done
-          RELEASE_TAG='${{ steps.get-version.outputs.version }}'
-          sudo apt-get update && sudo apt-get install -y hub
-          hub release create "${ASSETS[@]}" -m "$RELEASE_TAG" "$RELEASE_TAG"
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN || secrets.PYPI_PASSWORD }}
+      - name: Create GitHub release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

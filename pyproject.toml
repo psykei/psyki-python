@@ -1,25 +1,43 @@
-[tool.poetry]
-name = "psyki"
-version = "0.4.3"
-description = "PSyKI: a (Python) platform for symbolic knowledge injection"
-authors = ["Matteo Magnini <matteo.magnini@unibo.it>"]
-license = "Apache2.0"
-readme = "README.md"
-
-[tool.poetry.dependencies]
-python = "3.9.13"
-tensorflow = "2.14.1"
-scikit-learn = "1.0.2"
-codecarbon = "2.2.4"
-2ppy = "^0.4.1"
-pandas = "1.4.2"
-tensorflow-macos = { version = "2.14.1", markers = "sys_platform == 'darwin'" }
-prometheus-client = "^0.21.0"
-
-[tool.poetry.group.dev.dependencies]
-pytest = "^8.3.3"
-pytest-cov = "^6.0.0"
-
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "psyki"
+version = "0.5.0"
+description = "PSyKI, a Python platform for Symbolic Knowledge Injection"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Matteo Magnini", email = "matteo.magnini@unibo.it" }]
+requires-python = ">=3.11,<3.13"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Prolog",
+]
+dependencies = [
+    "2ppy==0.4.1",
+    "numpy>=2.3.5,<2.4",
+    "pandas>=3.1,<3.2",
+    "scikit-learn>=1.9,<1.10",
+    "tensorflow~=2.21.0",
+    "keras>=3.12,<4",
+    "codecarbon>=3.3,<4",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8.3,<10",
+    "pytest-cov>=6,<8",
+    "black==26.12.0",
+]
+
+[project.urls]
+Source = "https://github.com/psykei/psyki-python"
+Issues = "https://github.com/psykei/psyki-python/issues"
+
+[tool.setuptools.packages.find]
+include = ["psyki", "psyki.*"]
