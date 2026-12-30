@@ -24,10 +24,10 @@
 Use **Python 3.11 or 3.12** in a virtual environment and **JDK 17** for the [tuProlog bridge](https://github.com/tuProlog/2ppy). Set `JAVA_HOME` to the JDK directory before starting Python.
 
 ```bash
-python -m pip install "psyki @ https://github.com/psykei/psyki-python/archive/84e619888051030d8b497cc076c35ca7b7a29c26.zip"
+python -m pip install psyki==0.6.0
 ```
 
-This command installs the 0.6.0 preview used for the Adult benchmark, with TensorFlow 2.22.1 and Keras 3. See [pyproject.toml](https://github.com/psykei/psyki-python/blob/main/pyproject.toml) for dependency ranges.
+PSyKI 0.6.0 includes SKI-lang and uses TensorFlow 2.22.x and Keras 3. See [pyproject.toml](https://github.com/psykei/psyki-python/blob/0.6.0/pyproject.toml) for the supported dependency ranges.
 
 ## Inject your first rule
 
@@ -93,7 +93,7 @@ The SP term penalizes gaps above 0.1 between the highest and lowest mean predict
 
 ## Explore the FaUCI trade-off on Adult
 
-[Try the interactive demo](https://psykei.github.io/psyki-python/#demo) or [reproduce the experiment](https://github.com/psykei/psyki-python/blob/main/examples/README.md). On [UCI Adult](https://doi.org/10.24432/C5XW20), the model predicts whether annual income exceeds $50,000. FaUCI adds a penalty for disparities in mean predicted probabilities across the dataset's two recorded sex categories.
+[Try the interactive demo](https://psykei.github.io/psyki-python/#adult-demo) or [reproduce the experiment](https://github.com/psykei/psyki-python/blob/main/examples/README.md). On [UCI Adult](https://doi.org/10.24432/C5XW20), the model predicts whether annual income exceeds $50,000. FaUCI adds a penalty for disparities in mean predicted probabilities across the dataset's two recorded sex categories.
 
 We trained 10 configurations with three seeds each. Five configurations were Pareto optimal on validation data. We chose the lowest decision DP among those with at least 80% accuracy and within two percentage points of the strongest unconstrained baseline. The official test set stayed separate until selection.
 
