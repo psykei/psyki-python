@@ -5,9 +5,15 @@
   </picture>
 </h1>
 
-[![PyPI](https://img.shields.io/pypi/v/psyki?label=PyPI)](https://pypi.org/project/psyki/)
-[![Tests](https://github.com/psykei/psyki-python/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/psykei/psyki-python/actions/workflows/check.yml)
-[![License](https://img.shields.io/badge/license-Apache%202.0-355779)](https://github.com/psykei/psyki-python/blob/main/LICENSE)
+<h2 align="center">Platform for Symbolic Knowledge Injection</h2>
+
+[![PyPI version](https://badge.fury.io/py/psyki.svg)](https://badge.fury.io/py/psyki)
+[![Test](https://github.com/psykei/psyki-python/actions/workflows/check.yml/badge.svg?event=push)](https://github.com/psykei/psyki-python/actions/workflows/check.yml)
+[![Codecov](https://img.shields.io/codecov/c/github/psykei/psyki-python)](https://codecov.io/gh/psykei/psyki-python)
+[![Release](https://github.com/psykei/psyki-python/actions/workflows/deploy.yml/badge.svg?event=push)](https://github.com/psykei/psyki-python/actions/workflows/deploy.yml)
+[![Black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Stand With Ukraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/badges/StandWithUkraine.svg)](https://stand-with-ukraine.pp.ua)
 
 **Teach a Keras model what you already know.** PSyKI (Platform for Symbolic Knowledge Injection) turns domain rules into neural network components or training penalties. You can also enforce a hierarchy of output labels and measure how a fairness penalty affects predictions.
 
@@ -116,5 +122,3 @@ python -m black --check psyki
 ```
 
 Use a `feature/` branch and [Conventional Commits](https://www.conventionalcommits.org/). Include a reproducible example and tests with your pull request.
-
-[Stand with Ukraine](https://stand-with-ukraine.pp.ua)
