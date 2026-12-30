@@ -849,6 +849,22 @@ svg + figcaption {
   padding: 12px var(--pad);
   font-size: 14px;
 }
+.penalty {
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+}
+@media (max-width: 430px) {
+  .penalty {
+    font-size: 13px;
+  }
+  .penalty th,
+  .penalty td {
+    padding: 10px 3px;
+  }
+}
+.penalty strong {
+  color: var(--accent);
+}
 #recall {
   font-size: 15px;
   font-variant-numeric: tabular-nums;

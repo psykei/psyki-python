@@ -110,7 +110,7 @@ const methods = ['baseline', 'kill', 'kins'];
 const descriptions = {
   kill: [
     'Constraining',
-    'KILL uses poker rules to guide the loss during training. At test time the network predicts on its own.'
+    'KILL adds a penalty when a score conflicts with a rule. At test time the network predicts on its own.'
   ],
   kins: [
     'Structuring',
@@ -165,6 +165,17 @@ function showRecall({ metadata, models }) {
       row.insertCell().textContent = errors.toLocaleString('en-US');
     }
   });
+  const differences = models.kill.runs.map((run, i) =>
+    Math.round((run.accuracy - models.baseline.runs[i].accuracy) * metadata.test_rows)
+  );
+  const average = differences.reduce((sum, d) => sum + d, 0) / differences.length;
+  const wins = differences.filter((d) => d > 0).length;
+  const change = Math.abs(average).toLocaleString('en-US', { maximumFractionDigits: 1 });
+  const result = average === 0
+    ? 'KILL and the baseline made the same number of errors on average.'
+    : `Additive KILL made ${change} ${average > 0 ? 'fewer' : 'more'} errors per million than the baseline on average.`;
+  byId('kill-comparison').textContent =
+    `${result} KILL beat the baseline in ${wins} of ${differences.length} runs.`;
   byId('breakdown').hidden = false;
 }
 
@@ -215,9 +226,10 @@ function showScores(classes, hand, method) {
 }
 
 async function setupPoker() {
-  const response = await fetch('poker_comparison.json');
+  const response = await fetch('poker_comparison.json?v=7');
   if (!response.ok) throw new Error('Missing predictions');
   const data = await response.json();
+  if (data.metadata.kill_formula !== 'additive') throw new Error('Outdated KILL results');
   const {
     models,
     hands,

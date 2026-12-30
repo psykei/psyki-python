@@ -9,8 +9,8 @@
     />
     <title>PSyKI · Symbolic knowledge injection in Python</title>
     <link rel="icon" href="mark.svg?v=2" />
-    <link rel="stylesheet" href="style.css?v=6" />
-    <script defer src="app.js?v=6"></script>
+    <link rel="stylesheet" href="style.css?v=7" />
+    <script defer src="app.js?v=7"></script>
     <link rel="stylesheet" href="publications.css" />
     <script defer src="publications.js"></script>
   </head>
@@ -120,7 +120,7 @@
               </details>
             </div>
             <p class="result">
-              Predictions from seed 17. Mean accuracy over three runs on 1,000,000 test hands.
+              Selected hands from seed 17. Mean accuracy across three runs on 1,000,000 test hands.
               <a href="#benchmark">Compare all classes ↓</a>
             </p>
           </div>
@@ -134,7 +134,7 @@
             Five cards in, one of ten hand types out. The baseline learns from labelled hands. KILL
             and KINS also get
             <a
-              href="https://github.com/psykei/psyki-python/blob/0.6.0/test/resources/knowledge/poker.pl"
+              href="https://github.com/psykei/psyki-python/blob/0.7.0/test/resources/knowledge/poker.pl"
               >poker rules</a
             >. For example, five matching suits signal a flush.
           </p>
@@ -150,8 +150,8 @@
         <div>
           <h3>1. Prepare your environment</h3>
           <p>
-            Install <a href="https://pypi.org/project/psyki/0.6.0/">PSyKI 0.6.0 from PyPI</a>
-            to run both examples. This release includes SKI-lang.
+            Install <a href="https://pypi.org/project/psyki/0.7.0/">PSyKI 0.7.0 from PyPI</a>
+            to run both examples. This version uses additive KILL by default.
           </p>
           <p>
             Use Python 3.11 or 3.12. Install JDK 17 for tuProlog and set <code>JAVA_HOME</code> to
@@ -164,7 +164,7 @@
             </div>
             <pre tabindex="0" aria-label="macOS / Linux code"><code>python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install psyki==0.6.0</code></pre>
+python -m pip install psyki==0.7.0</code></pre>
           </div>
           <details>
             <summary>Windows PowerShell</summary>
@@ -174,7 +174,7 @@ python -m pip install psyki==0.6.0</code></pre>
               </div>
               <pre tabindex="0" aria-label="PowerShell code"><code>py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install psyki==0.6.0</code></pre>
+python -m pip install psyki==0.7.0</code></pre>
             </div>
           </details>
 
@@ -197,7 +197,7 @@ python -m pip install psyki==0.6.0</code></pre>
               tabindex="0"
               aria-label="Python · injection step"
             ><code>structured = Injector.kins(base).inject(rules)
-guided = Injector.kill(base).inject(rules)</code></pre>
+guided = Injector.kill(base, formula=&quot;additive&quot;).inject(rules)</code></pre>
           </div>
           <p>
             <strong>KINS · Structuring.</strong> The first hidden layer goes from five inputs to
@@ -205,11 +205,55 @@ guided = Injector.kill(base).inject(rules)</code></pre>
             how much they influence the prediction.
           </p>
           <p>
-            <strong>KILL · Constraining.</strong> A Lambda layer uses the suits and the model’s
-            scores to adjust what the training loss sees. After training,
-            <code>guided.remove_constraints()</code> returns a model ending at the original Dense
-            output, with the learned weights.
+            <strong>KILL · Constraining.</strong> During training, KILL adds a penalty to each
+            score that conflicts with a rule. The first hand in the script contains five hearts.
+            Before the first update, watch what happens to the score for mixed suits.
           </p>
+          <table class="penalty">
+            <caption>Five hearts · before training · seed 17</caption>
+            <thead>
+              <tr>
+                <th scope="col">Class</th>
+                <th scope="col">Base</th>
+                <th scope="col">Penalty</th>
+                <th scope="col">Training score</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Mixed suits</th>
+                <td>0.44557</td>
+                <td><strong>+0.44557</strong></td>
+                <td>0.89114</td>
+              </tr>
+              <tr>
+                <th scope="row">Same suit</th>
+                <td>0.55443</td>
+                <td>0</td>
+                <td>0.55443</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Here a violated rule doubles the score used to compute the loss. The correct class
+            keeps its score. These rounded training scores can sum to more than one.
+            After training, use <code>guided.remove_constraints()</code> to get probabilities
+            from the trained network alone.
+          </p>
+          <details>
+            <summary>How the additive penalty works</summary>
+            <p>
+              KILL adds <code>cost(x, p)</code> to the network output <code>p</code>.
+              With a softmax and the binary conditions in this example, a rule violation
+              adds the class probability itself. Fractional rule costs can behave differently.
+              <a href="https://github.com/psykei/psyki-python/blob/0.7.0/RESEARCH.md#kill-training-scores">See the formula and assumptions ↗</a>
+            </p>
+            <p>
+              <code>Injector.kill(base)</code> uses the additive formula by default in 0.7.0.
+              To repeat a 0.6.0 experiment with the earlier multiplier, use
+              <code>Injector.kill(base, formula=&quot;legacy&quot;)</code>.
+            </p>
+          </details>
           <details>
             <summary>View the complete Python example</summary>
             <div class="block">
@@ -249,10 +293,19 @@ hidden = keras.layers.Dense(8, activation=&quot;relu&quot;)(inputs)
 base = keras.Model(inputs, keras.layers.Dense(2, activation=&quot;softmax&quot;)(hidden))
 
 structured = Injector.kins(base).inject(rules)
-guided = Injector.kill(base).inject(rules)
+guided = Injector.kill(base, formula=&quot;additive&quot;).inject(rules)
 
 x = data.iloc[:, :5].to_numpy(dtype=&quot;float32&quot;)
 y = keras.utils.to_categorical(data.same_suit, 2)
+# First hand, before any training. All five suits match.
+# The mixed-suit score receives the penalty. The same-suit score stays put.
+scores = base(x[:1]).numpy()[0]
+adjusted = guided(x[:1]).numpy()[0]
+print(&quot;Class order&quot;, [&quot;mixed&quot;, &quot;same&quot;])
+print(&quot;Base probabilities&quot;, scores.round(5))
+print(&quot;Added penalty&quot;, (adjusted - scores).round(5))
+print(&quot;KILL training scores&quot;, adjusted.round(5))
+
 for model in (structured, guided):
     model.compile(optimizer=&quot;adam&quot;, loss=&quot;categorical_crossentropy&quot;)
     model.train_on_batch(x, y)
@@ -318,9 +371,11 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
                 </thead>
                 <tbody></tbody>
               </table>
+              <p id="kill-comparison"></p>
               <p>
-                KILL made about 52 fewer errors per million on average. Its advantage changed sign
-                across seeds. Neither the baseline nor KILL recognised any of the 1,996 flushes.
+                With seed 43, KILL missed every four of a kind. Neither KILL nor the baseline
+                recognised any of the 1,996 flushes in any run. These rare hands have little
+                effect on overall accuracy.
               </p>
               <p>
                 KINS classified every test hand correctly in all three runs. Here the rules already
@@ -334,6 +389,20 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
             </p>
           </details>
           <details>
+            <summary>How does this compare with WOA 2022?</summary>
+            <p>
+              Across 30 runs in the <a href="https://ceur-ws.org/Vol-3261/paper5.pdf#page=12">original study</a>,
+              the <a href="https://github.com/MatteoMagnini/kill-experiments-woa-2022/tree/bd1da84a38dd936c86618fd7f75cce70f855cbcc/resources/results">archived confusion matrices</a>
+              give 96.17% mean accuracy for the baseline and 97.80% for KILL.
+              They do not identify which version of the training layer produced those predictions.
+            </p>
+            <p>
+              This demo sorts cards by rank, rescales the network input and trains for 50 fixed
+              epochs. The study used the original card order and early stopping.
+              Compare models within the same experiment.
+            </p>
+          </details>
+          <details>
             <summary>How we trained and selected examples</summary>
             <p>
               We used the official split of 25,010 training and 1,000,000 test rows. In 9,491 test
@@ -344,15 +413,16 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
             <p>
               For each seed (17, 29 and 43) all three networks started from the same base weights.
               Two hidden layers of 128 ReLU units feed a ten-way softmax. We trained for 50 epochs
-              with Adam and batches of 128. KILL removes the constraints before testing. KINS keeps
+              with Adam, one-hot labels, categorical cross-entropy and batches of 128.
+              We removed the additive KILL layer before testing. KINS keeps
               extra rule inputs in the first hidden layer. This gives it 22,279 parameters in
               total, compared with 19,210 for the two other networks at test time.
             </p>
             <p>
               The viewer shows recorded predictions from seed 17. It includes the first 20 test
               rows, the first three per class and up to three examples per ordered pair of models
-              where only one is correct. We open on a disagreement. Use the full test set above to
-              compare performance.
+              where only one is correct. The opening hand shows a KILL win. Use the full test set
+              above to compare performance.
             </p>
           </details>
         </div>
@@ -385,9 +455,10 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
           <details>
             <summary>Guide training</summary>
             <p>
-              KILL adjusts outputs during training. Call remove_constraints() to recover the base
-              network. For multi-label outputs, Semantic Loss penalizes the probability of
-              violating any rule.
+              KILL adds a penalty to training scores when a rule is violated.
+              Call <code>remove_constraints()</code> before inference.
+              <a href="#quickstart">Try the poker rule</a>.
+              For multi-label outputs, Semantic Loss penalizes the probability of violating any rule.
             </p>
           </details>
           <details>
@@ -545,7 +616,7 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
             the test set.
           </p>
           <p>
-            <a href="https://github.com/psykei/psyki-python/blob/0.6.0/examples/README.md"
+            <a href="https://github.com/psykei/psyki-python/blob/0.7.0/examples/README.md"
               >Protocol and variability across seeds ↗</a
             >
             · <a href="adult_pareto.json" download>All runs ↓</a>
@@ -562,7 +633,7 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
             <p>
               Download
               <a
-                href="https://raw.githubusercontent.com/psykei/psyki-python/0.6.0/examples/fauci_fairness.py"
+                href="https://raw.githubusercontent.com/psykei/psyki-python/0.7.0/examples/fauci_fairness.py"
                 >fauci_fairness.py</a
               >
               and run this command from the same directory. It fetches Adult from UCI, checks the
@@ -579,7 +650,7 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
             <p>
               In the
               <a
-                href="https://github.com/psykei/psyki-python/blob/0.6.0/examples/fauci_fairness.py"
+                href="https://github.com/psykei/psyki-python/blob/0.7.0/examples/fauci_fairness.py"
                 >training function</a
               >, column 0 holds the dataset’s Sex field. FaUCI combines the classification loss
               with a demographic parity penalty on prediction scores. Set λ to zero for the
@@ -615,7 +686,7 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
             SP measures the largest gap between group means of predicted probabilities. This rule
             penalizes the part above 0.1 in each batch.
             <a
-              href="https://github.com/psykei/psyki-python/blob/0.6.0/wiki/fairness_constraints.md"
+              href="https://github.com/psykei/psyki-python/blob/0.7.0/wiki/fairness_constraints.md"
               >Try the full example ↗</a
             >
           </p>
@@ -672,18 +743,18 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
         <div>
           <div class="resources">
             <a href="https://doi.org/10.1145/3645103">Systematic review of SKI and SKE</a>
-            <a href="https://github.com/psykei/psyki-python/blob/0.6.0/RESEARCH.md"
+            <a href="https://github.com/psykei/psyki-python/blob/0.7.0/RESEARCH.md"
               >Research guide and applications</a
-            ><a href="https://github.com/psykei/psyki-python/blob/0.6.0/wiki/output_constraints.md"
+            ><a href="https://github.com/psykei/psyki-python/blob/0.7.0/wiki/output_constraints.md"
               >Output constraints and examples</a
-            ><a href="https://github.com/psykei/psyki-python/blob/0.6.0/wiki/skilang.md"
+            ><a href="https://github.com/psykei/psyki-python/blob/0.7.0/wiki/skilang.md"
               >SKI-lang guide</a
-            ><a href="https://github.com/psykei/psyki-python/blob/0.6.0/wiki/fauci.md"
+            ><a href="https://github.com/psykei/psyki-python/blob/0.7.0/wiki/fauci.md"
               >FaUCI guide</a
             ><a
-              href="https://github.com/psykei/psyki-python/blob/0.6.0/wiki/fairness_constraints.md"
+              href="https://github.com/psykei/psyki-python/blob/0.7.0/wiki/fairness_constraints.md"
               >Fairness objectives</a
-            ><a href="https://github.com/psykei/psyki-python/blob/0.6.0/CITATION.md">Cite PSyKI</a
+            ><a href="https://github.com/psykei/psyki-python/blob/0.7.0/CITATION.md">Cite PSyKI</a
             ><a href="https://github.com/psykei/psyki-python/graphs/contributors">Contributors</a
             ><a href="https://github.com/psykei/psyki-python/issues">Report an issue</a
             ><a
@@ -702,7 +773,7 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
       <div class="links">
         <a href="https://pypi.org/project/psyki/">PyPI ↗</a
         ><a href="https://github.com/psykei/psyki-python/releases">Releases ↗</a
-        ><a href="https://github.com/psykei/psyki-python/blob/0.6.0/LICENSE">Apache 2.0 ↗</a>
+        ><a href="https://github.com/psykei/psyki-python/blob/0.7.0/LICENSE">Apache 2.0 ↗</a>
       </div>
       <a href="https://psykei.github.io/psyke-python/">Extract rules with PSyKE →</a>
       <a href="https://github.com/psykei" title="PSyKEI on GitHub"

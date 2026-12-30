@@ -2,7 +2,7 @@
 
 Set JAVA_HOME to your JDK. In a fresh virtual environment, run
 
-    python -m pip install psyki==0.6.0 tensorflow==2.22.1 keras==3.16.0 numpy==2.3.5 pandas==3.1.2
+    python -m pip install psyki==0.7.0 tensorflow==2.22.1 keras==3.16.0 numpy==2.3.5 pandas==3.1.2
     PYTHONHASHSEED=0 python poker_comparison.py
 
 Local files in --resources (default test/resources) take precedence. Missing
@@ -68,7 +68,7 @@ SOURCES = {
         "4ee9045b4f6abbb0cba4e4bb7895622f764209d27c8be883c0bf70f260f62c9c",
     ),
     "knowledge/poker.pl": (
-        "https://raw.githubusercontent.com/psykei/psyki-python/0.6.0/test/resources/knowledge/poker.pl",
+        "https://raw.githubusercontent.com/psykei/psyki-python/0.7.0/test/resources/knowledge/poker.pl",
         "244fc3ed44849fb138d48fa804e19afbd7c828822983bcadf6b1b1771d60eaa5",
     ),
 }
@@ -111,7 +111,7 @@ def train(method, seed, frame, features, rules):
         theory = Theory(rules, frame, dict(zip(PREDICATES, range(10))))
         theory.set_all_formulae_static()
         injector = (
-            Injector.kill(base)
+            Injector.kill(base, formula="additive")
             if method == "kill"
             else Injector.kins(base, injection_layer=1)
         )
@@ -265,7 +265,8 @@ def main():
         cards="UCI order [suit, rank]. Suits 1–4 are hearts, spades, diamonds, clubs. Rank 1 is Ace.",
         preprocessing="Stable ascending rank order per hand. Raw cards for rule evaluation, dense input divided by 13.",
         architecture="128 ReLU, 128 ReLU, 10 softmax",
-        injection="KILL constraints removed before scoring. KINS static rules joined before the first dense layer.",
+        kill_formula="additive",
+        injection="KILL adds the rule cost to each output during training. Constraints removed before scoring. KINS static rules joined before the first dense layer.",
         optimizer="Adam",
         learning_rate=0.001,
         loss="categorical_crossentropy",
