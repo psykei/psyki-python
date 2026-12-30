@@ -1,6 +1,6 @@
 from __future__ import annotations
 from abc import abstractmethod
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 from psyki.utils import model_deep_copy
 from tensorflow.keras import Model
 from tensorflow.keras.utils import custom_object_scope
@@ -12,6 +12,7 @@ if TYPE_CHECKING:
 
 
 PATH = Path(__file__).parents[0]
+KILLFormula = Literal["additive", "legacy"]
 
 
 class Injector:
@@ -31,10 +32,20 @@ class Injector:
         pass
 
     @staticmethod
-    def kill(model: Model, fuzzifier: str = "lukasiewicz") -> Injector:
+    def kill(
+        model: Model,
+        fuzzifier: str = "lukasiewicz",
+        *,
+        formula: KILLFormula = "additive",
+    ) -> Injector:
+        """Add rule penalties to training scores.
+
+        Use formula="legacy" to reproduce the multiplicative layer of PSyKI
+        0.6.0. Call remove_constraints() on the trained model for inference.
+        """
         from psyki.ski.kill import KILL
 
-        return KILL(model, fuzzifier)
+        return KILL(model, fuzzifier, formula=formula)
 
     @staticmethod
     def kins(

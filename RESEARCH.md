@@ -16,6 +16,15 @@ Magnini, Ciatto and Omicini describe the design in [EXTRAAMAS 2022, §3](https:/
 
 [FaUCI](wiki/fauci.md) implements [Magnini et al., AEQUITAS 2024, §3](https://ceur-ws.org/Vol-3808/paper8.pdf) through a separate training objective. The method combines prediction loss and a batch estimate of group disparity. The paper describes the method without identifying PSyKI as the experimental implementation.
 
+### KILL training scores
+
+For softmax outputs `p` and the default Łukasiewicz fuzzifier, let `b[i]` be the cost of the body of the rule for class `i`. A satisfied body costs zero. For multiple clauses of the same class, the lowest body cost wins.
+
+* **Additive (default in 0.7.0).** `Injector.kill(base)` passes `p` into the class constraints and adds their costs to the scores, as in [0.1.13.dev7 with unit weight](https://github.com/psykei/psyki-python/blob/256971519c0c8c6ea92dafb4b8c27a6f1903983f/psyki/ski/injectors.py#L77-L91). The score for class `i` is `p[i] + max(0, b[i] - (1 - p[i]))`. For binary body costs, this equals `p[i] * (1 + b[i])` from [WOA 2022, Eq. 1](https://ceur-ws.org/Vol-3261/paper5.pdf#page=5) and [Table 1](https://ceur-ws.org/Vol-3261/paper5.pdf#page=7). With fractional costs the expressions can differ.
+* **Legacy.** `Injector.kill(base, formula="legacy")` passes `1 - p` into the constraints and multiplies each score by one plus the resulting cost, as in [0.6.0](https://github.com/psykei/psyki-python/blob/0.6.0/psyki/ski/kill/__init__.py#L51-L55). A very small probability in an unrelated class can suppress the penalty for a violated rule.
+
+For example, if the model assigns 0.70 to a class whose body costs 1, the additive training score is 1.40. These scores can exceed one. Use `trained.remove_constraints()` to get the network's probabilities at inference. Record the formula, random seeds, loss, preprocessing and stopping criteria when comparing [Poker Hand results](https://psykei.github.io/psyki-python/#benchmark).
+
 ## Extensions and applications
 
 - [Agiollo et al. 2023, §§4–5](https://link.springer.com/article/10.1007/s10458-023-09609-6) extend PSyKI with [QoS comparisons](psyki/qos/). Report data efficiency, latency, energy and model cost separately. `Memory.get_flops` estimates operations in a forward pass. Measuring peak allocated bytes requires a separate profiler.

@@ -24,10 +24,10 @@
 Use **Python 3.11 or 3.12** in a virtual environment and **JDK 17** for the [tuProlog bridge](https://github.com/tuProlog/2ppy). Set `JAVA_HOME` to the JDK directory before starting Python.
 
 ```bash
-python -m pip install psyki==0.6.0
+python -m pip install psyki==0.7.0
 ```
 
-PSyKI 0.6.0 includes SKI-lang and uses TensorFlow 2.22.x and Keras 3. See [pyproject.toml](https://github.com/psykei/psyki-python/blob/0.6.0/pyproject.toml) for the supported dependency ranges.
+PSyKI includes SKI-lang and uses TensorFlow 2.22.x and Keras 3. See [pyproject.toml](https://github.com/psykei/psyki-python/blob/main/pyproject.toml) for the supported dependency ranges.
 
 ## Inject your first rule
 
@@ -86,10 +86,16 @@ The SP term penalizes gaps above 0.1 between the highest and lowest mean predict
 | --- | --- | --- |
 | Add rule signals to an existing network | `Injector.kins` | Use a single chain of layers and choose the injection layer. |
 | Build a network from rules | `Injector.kbann` | Set the initial weight strength with `omega`. |
-| Adjust outputs during training | `Injector.kill` | Call `remove_constraints()` to evaluate or save the trained base model. |
+| Add rule penalties during training | `Injector.kill` | Call `remove_constraints()` to evaluate or save the trained base model. |
 | Penalize violations among multiple labels | [Semantic Loss](https://github.com/psykei/psyki-python/blob/main/wiki/output_constraints.md#semantic-loss) | Use sigmoid outputs and at most 12 distinct labels in the rules. |
 | Enforce child-to-parent implications | [Max Constraint](https://github.com/psykei/psyki-python/blob/main/wiki/output_constraints.md#max-constraint-module-and-loss) | Use an acyclic hierarchy and a common decision threshold. |
 | Reduce group disparity in a binary classifier | [FaUCI](https://github.com/psykei/psyki-python/blob/main/wiki/fauci.md) | Train the model returned by `create_fauci_network`. |
+
+### Training with KILL
+
+Starting with 0.7.0, `Injector.kill(base)` adds the rule cost to each class score during training. For a softmax model with binary rule conditions, a violated rule doubles the corresponding score seen by the loss. Satisfied rules leave their scores unchanged. To reproduce the 0.6.0 multiplier, use `Injector.kill(base, formula="legacy")`.
+
+[Compare poker hands](https://psykei.github.io/psyki-python/#demo) · [Check the formula and assumptions](https://github.com/psykei/psyki-python/blob/main/RESEARCH.md#kill-training-scores)
 
 ## Explore the FaUCI trade-off on Adult
 
