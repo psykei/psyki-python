@@ -482,7 +482,7 @@ footer {
 .demo-top a {
   font-size: 14px;
 }
-:is(.comparison, .choices):not([hidden]) {
+.comparison:not([hidden]) {
   display: flex;
   gap: 4px;
   padding: 4px;
@@ -491,12 +491,12 @@ footer {
   border: 1px solid var(--line);
   margin: 0 24px 20px;
 }
-:is(.comparison, .choices) button {
+.comparison button {
   flex: 1;
   padding: 8px 4px;
   border: none;
 }
-:is(.comparison, .choices) [aria-pressed='true'] {
+.comparison [aria-pressed='true'] {
   background: var(--accent);
   color: white;
 }
@@ -591,7 +591,7 @@ svg + figcaption {
   margin-top: 14px;
 }
 @media (max-width: 520px) {
-  :is(.comparison, .choices):not([hidden]) {
+  .comparison:not([hidden]) {
     margin: 0 12px 12px;
   }
   .demo-top a {
@@ -657,22 +657,38 @@ svg + figcaption {
 .source {
   font-size: 14px;
 }
+#reproduce h3 {
+  margin-top: 24px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#demo {
+  --pad: clamp(14px, 2vw, 26px);
+}
+#browse:not([hidden]) {
+  display: flex;
+  align-items: center;
+}
+#browse button {
+  line-height: 1.5;
+  min-width: 36px;
+}
 .felt {
   background: var(--wash);
-  padding: 20px 24px;
+  padding: 21px var(--pad) 14px;
   text-align: center;
-}
-.felt p {
-  margin: auto;
-  color: var(--ink);
-  font-weight: 750;
 }
 #cards {
   display: flex;
   justify-content: center;
   gap: 3%;
   max-width: 455px;
-  margin: 22px auto;
+  margin: 0 auto 16px;
 }
 #cards span {
   width: 17%;
@@ -700,73 +716,234 @@ svg + figcaption {
 #cards .red {
   color: #b3243a;
 }
-.verdict {
+.verdict,
+.verdict label,
+.injectors,
+.injectors label {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
   font-size: 15px;
-  align-items: center;
-}
-.verdict span {
-  font: 14px var(--mono);
-  color: var(--muted);
-}
-#demo .choices {
-  margin-top: 20px;
-}
-.pathway {
-  padding: 0 24px 24px;
-}
-#flow {
-  display: flex;
-  justify-content: center;
-  gap: 3%;
-  align-items: center;
-  text-align: center;
-  font-size: 16px;
-  line-height: 1.3;
   font-weight: 750;
 }
-#flow span {
-  color: var(--accent);
-  font-size: 22px;
+.verdict {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
 }
-#flow b {
-  padding: 9px 12px;
+.verdict span {
+  font: 13px var(--mono);
+  color: var(--muted);
+}
+.verdict select {
+  font: inherit;
+  color: var(--accent);
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #85b7a4;
+  padding: 5px;
+  cursor: pointer;
+}
+.match {
+  padding: 18px var(--pad) 12px;
+}
+.injectors label {
+  flex: 1;
+  cursor: pointer;
+  justify-content: center;
+  border: 1px solid var(--line);
+  padding: 7px;
+  border-radius: 40px;
+  color: var(--muted);
+}
+.injectors label:has(:checked) {
   background: var(--accent);
   color: white;
-  border-radius: 10px;
+  border-color: var(--accent);
+}
+.injectors input {
+  margin: 0;
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+.injectors input:checked {
+  accent-color: white;
+}
+.injectors label:has(:focus-visible) {
+  outline: 3px solid #c05205;
+  outline-offset: 3px;
 }
 #explain {
-  margin: 18px auto 0;
-  font-size: 16px;
-  min-height: 4.8em;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 3em;
+  max-width: none;
 }
-#reproduce h3 {
-  margin-top: 24px;
+#explain strong {
+  color: var(--ink);
 }
-@media (max-width: 520px) {
-  .felt {
-    padding: 16px 14px;
-  }
-  .pathway {
-    padding: 0 14px 14px;
-  }
-  #flow {
+.match table {
+  font-size: 15px;
+  margin: 10px 0 0;
+}
+.match thead {
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+}
+.match td,
+.match th {
+  padding: 8px 0;
+}
+.predictions th:nth-child(2),
+.predictions td:nth-child(2) {
+  text-align: left;
+  padding-inline: 8px;
+}
+.predictions td:nth-child(2) {
+  font-weight: 750;
+}
+.predictions th:first-child {
+  width: 27%;
+}
+.predictions td:last-child,
+.scores td {
+  font-family: var(--mono);
+}
+.hit {
+  color: var(--accent);
+}
+.miss {
+  color: #a52639;
+}
+.predictions span {
+  display: inline-grid;
+  place-content: center;
+  width: 1.34em;
+  height: 1.34em;
+  font-weight: 800;
+  border-radius: 50%;
+  background: var(--wash);
+}
+.miss span {
+  background: #ffe5e5;
+}
+.match details {
+  padding: 10px 0 0;
+  border: none;
+}
+.match summary {
+  font-size: 14px;
+  color: var(--accent);
+}
+.scores td {
+  width: 29%;
+  background: linear-gradient(to right, var(--wash) var(--score), transparent var(--score));
+}
+.scores .picked {
+  box-shadow: inset 3px 0 var(--accent);
+}
+#poker .result {
+  padding: 12px var(--pad);
+  font-size: 14px;
+}
+#recall {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+#recall tfoot {
+  font-weight: 800;
+  background: var(--wash);
+}
+#recall td,
+#recall th {
+  padding: 9px 3px;
+}
+@media (max-width: 1080px) and (min-width: 851px), (max-width: 590px) {
+  #recall {
     font-size: 13px;
-    gap: 2%;
-  }
-  #flow b {
-    padding: 7px;
   }
   #explain,
-  .verdict {
+  .verdict label,
+  .match table {
     font-size: 14px;
   }
-  .verdict span {
+  .verdict span,
+  .match thead {
     font-size: 12px;
   }
   #cards span {
-    font-size: clamp(14px, 4.2vw, 22px);
+    font-size: clamp(14px, 4.2vw, 21px);
+  }
+  #demo .demo-top {
+    padding: 10px var(--pad);
+  }
+}
+@media (max-width: 450px) {
+  #recall {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  #recall th,
+  #recall td {
+    padding: 9px 1px;
+  }
+
+  #cards {
+    margin-bottom: 13px;
+  }
+  .verdict label {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .verdict span {
+    width: 100%;
+    text-align: left;
+  }
+  #browse button {
+    padding: 6px;
+    font-size: 14px;
+  }
+  .predictions th:first-child {
+    width: 24%;
+  }
+  .predictions td:nth-child(2) {
+    padding-left: 6px;
+  }
+  .match th,
+  .match td {
+    line-height: 1.35;
+  }
+  .match thead th:last-child {
+    width: 26%;
+  }
+  #poker .result {
+    font-size: 13px;
+  }
+}
+
+#recall small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+#poker .result a,
+#browse button,
+#demo .demo-top strong {
+  white-space: nowrap;
+}
+.injectors label:hover {
+  border-color: var(--accent);
+}
+@media (max-width: 360px) {
+  #demo .demo-top {
+    padding-inline: 10px;
+  }
+  #browse button {
+    min-width: 30px;
+    padding: 6px 3px;
   }
 }

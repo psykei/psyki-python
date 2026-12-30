@@ -98,59 +98,192 @@ setup().catch(() => {
   byId('model').textContent = 'Saved FaUCI result · λ = 0.50';
 });
 
-// Rows from the training file, using the UCI suit codes 1–4.
-const hands = [
-  [923, 1, 6, 1, 5, 1, 1, 1, 9, 1, 12],
-  [11, 1, 1, 2, 1, 3, 9, 1, 5, 2, 3],
-  [74, 4, 8, 4, 4, 4, 2, 4, 1, 4, 7],
-  [12, 2, 6, 2, 1, 4, 13, 2, 4, 4, 9]
-];
-const suits = ['', 'hearts', 'spades', 'diamonds', 'clubs'];
-let index = 0;
-function deal() {
-  index = (index + 1) % hands.length;
-  const [row, ...cards] = hands[index];
-  const labels = [];
-  const nodes = [];
-  for (let i = 0; i < cards.length; i += 2) {
-    const suit = cards[i];
-    const rank = cards[i + 1];
-    const card = document.createElement('span');
-    card.textContent = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[rank] || rank;
-    labels.push(card.textContent + ' of ' + suits[suit]);
-    const symbol = document.createElement('i');
-    symbol.textContent = ['', '♥', '♠', '♦', '♣'][suit];
-    if (suit === 1 || suit === 3) card.className = 'red';
-    card.append(symbol);
-    nodes.push(card);
-  }
-  byId('cards').replaceChildren(...nodes);
-  byId('cards').setAttribute('aria-label', labels.join(', '));
-  const same = cards.every((value, i) => i % 2 === 1 || value === cards[0]);
-  byId('verdict').textContent = same ? 'Yes · All ' + suits[cards[0]] : 'No · Mixed suits';
-  byId('record').textContent = 'UCI row ' + row;
-}
-byId('deal').hidden = false;
-byId('deal').addEventListener('click', deal);
-const choices = document.querySelector('.choices');
-const initialFlow = byId('flow').innerHTML;
-const initialText = byId('explain').innerHTML;
-for (const button of choices.querySelectorAll('button')) {
-  button.addEventListener('click', () => {
-    const kins = button.id === 'kins';
-    byId('kins').setAttribute('aria-pressed', String(kins));
-    byId('kill').setAttribute('aria-pressed', String(!kins));
-    byId('flow').innerHTML = kins
-      ? initialFlow
-      : 'Scores<span>→</span><b>Rule adjustment</b><span>→</span>Loss';
-    byId('explain').innerHTML = kins
-      ? initialText
-      : '<strong>Constraining.</strong> KILL checks the scores against the rule before the loss is computed. The constraint layer can be removed after training.';
-  });
-}
-choices.hidden = false;
 byId('adult-demo')
   .querySelector('a')
   .addEventListener('click', () => {
     byId('reproduce').open = true;
   });
+
+const precision = new Intl.NumberFormat('en-US', { style: 'percent', minimumFractionDigits: 3 })
+  .format;
+const methods = ['baseline', 'kill', 'kins'];
+const descriptions = {
+  kill: [
+    'Constraining',
+    'KILL uses poker rules to guide the loss during training. At test time the network predicts on its own.'
+  ],
+  kins: [
+    'Structuring',
+    'KINS adds rule signals to the first hidden layer. The network can still use them when it predicts.'
+  ]
+};
+
+function showRecall({ metadata, models }) {
+  const table = byId('recall');
+  function addRow(section, label, count, values) {
+    const row = section.insertRow();
+    const header = document.createElement('th');
+    header.scope = 'row';
+    header.textContent = label;
+    row.append(header);
+    if (count) {
+      const sampleSize = document.createElement('small');
+      sampleSize.textContent = count + ' hands';
+      header.append(sampleSize);
+    }
+    for (const value of values) row.insertCell().textContent = value;
+  }
+  metadata.classes.forEach((name, i) => {
+    addRow(
+      table.tBodies[0],
+      name,
+      metadata.support[i].toLocaleString('en-US'),
+      methods.map((m) => percent(models[m].mean.recall[i]))
+    );
+  });
+  addRow(
+    table.tFoot,
+    'Accuracy',
+    '',
+    methods.map((m) => precision(models[m].mean.accuracy))
+  );
+  addRow(
+    table.tFoot,
+    'Macro F1',
+    '',
+    methods.map((m) => models[m].mean.macro_f1.toFixed(4))
+  );
+  const runs = byId('errors').tBodies[0];
+  metadata.seeds.forEach((seed, i) => {
+    const row = runs.insertRow();
+    const label = document.createElement('th');
+    label.textContent = seed;
+    label.scope = 'row';
+    row.append(label);
+    for (const method of methods) {
+      const errors = Math.round((1 - models[method].runs[i].accuracy) * metadata.test_rows);
+      row.insertCell().textContent = errors.toLocaleString('en-US');
+    }
+  });
+  byId('breakdown').hidden = false;
+}
+
+function showCards(hand) {
+  const labels = [];
+  const cards = hand.cards.map(([suit, rank]) => {
+    const card = document.createElement('span');
+    card.textContent = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[rank] || rank;
+    labels.push(card.textContent + ' of ' + ['', 'hearts', 'spades', 'diamonds', 'clubs'][suit]);
+    const symbol = document.createElement('i');
+    symbol.textContent = ['', '♥', '♠', '♦', '♣'][suit];
+    if (suit === 1 || suit === 3) card.className = 'red';
+    card.append(symbol);
+    return card;
+  });
+  byId('cards').replaceChildren(...cards);
+  byId('cards').setAttribute('aria-label', labels.join(', '));
+  byId('record').textContent = 'Test row ' + hand.row;
+}
+
+function showPrediction(cell, label, correct) {
+  const mark = document.createElement('span');
+  mark.setAttribute('role', 'img');
+  mark.setAttribute('aria-label', correct ? 'Correct' : 'Incorrect');
+  mark.textContent = correct ? '✓' : '×';
+  cell.className = correct ? 'hit' : 'miss';
+  cell.replaceChildren(mark, ' ' + label);
+}
+
+function showScores(classes, hand, method) {
+  byId('score-method').textContent = method.toUpperCase();
+  const body = document.querySelector('.scores tbody');
+  body.replaceChildren();
+  classes.forEach((name, i) => {
+    const row = body.insertRow();
+    const header = document.createElement('th');
+    header.textContent = name;
+    header.scope = 'row';
+    row.append(header);
+    for (const net of ['baseline', method]) {
+      const cell = row.insertCell();
+      const score = hand[net].scores[i];
+      cell.textContent = 0 < score && score < 0.0001 ? '<0.01%' : percent(score);
+      cell.style.setProperty('--score', percent(score));
+      if (i === hand[net].predicted) cell.className = 'picked';
+    }
+  });
+}
+
+async function setupPoker() {
+  const response = await fetch('poker_comparison.json');
+  if (!response.ok) throw new Error('Missing predictions');
+  const data = await response.json();
+  const {
+    models,
+    hands,
+    metadata: { classes }
+  } = data;
+  showRecall(data);
+  const selector = byId('hand');
+  classes.forEach((label, i) => selector.add(new Option(label, i)));
+  // Start with a concrete disagreement, then walk in test-file order.
+  let index = hands.findIndex(
+    (h) => h.kill.predicted === h.actual && h.baseline.predicted !== h.actual
+  );
+  if (index < 0)
+    index = Math.max(
+      0,
+      hands.findIndex((h) => h.kill.predicted !== h.baseline.predicted)
+    );
+  function display() {
+    const hand = hands[index];
+    const method = document.querySelector('input[name=injector]:checked').value;
+    const [strategy, explanation] = descriptions[method];
+    const title = document.createElement('strong');
+    title.textContent = strategy + '. ';
+    byId('explain').replaceChildren(title, explanation);
+    selector.value = String(hand.actual);
+    showCards(hand);
+    byId('method').textContent = method.toUpperCase();
+    for (const [prefix, model] of [
+      ['base', 'baseline'],
+      ['rule', method]
+    ]) {
+      const { predicted } = hand[model];
+      showPrediction(byId(prefix + '-pick'), classes[predicted], predicted === hand.actual);
+      byId(prefix + '-accuracy').textContent = precision(models[model].mean.accuracy);
+    }
+    byId('announcement').textContent = [
+      byId('cards').getAttribute('aria-label'),
+      'Actual hand ' + classes[hand.actual],
+      'Baseline predicts ' + classes[hand.baseline.predicted],
+      method.toUpperCase() + ' predicts ' + classes[hand[method].predicted],
+      explanation
+    ].join('. ');
+    showScores(classes, hand, method);
+  }
+  for (const [id, delta] of [
+    ['previous', -1],
+    ['deal', 1]
+  ]) {
+    byId(id).addEventListener('click', () => {
+      index = (index + delta + hands.length) % hands.length;
+      display();
+    });
+  }
+  selector.addEventListener('change', () => {
+    index = hands.findIndex((h) => h.actual === Number(selector.value));
+    display();
+  });
+  document.querySelector('.injectors').addEventListener('change', display);
+  document.querySelector('#poker a[href="#benchmark"]').addEventListener('click', () => {
+    byId('benchmark').open = true;
+  });
+  display();
+  byId('poker').hidden = byId('browse').hidden = false;
+  byId('fallback').hidden = true;
+}
+
+setupPoker().catch(() => {
+  byId('fallback').hidden = false;
+});
