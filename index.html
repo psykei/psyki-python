@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Turn domain knowledge into Keras layers, training penalties or constraints on predictions. Explore how FaUCI changes income predictions across groups on UCI Adult."
+      content="Discover three strategies for symbolic knowledge injection. Compare KINS and KILL on poker hands, then explore FaUCI on UCI Adult."
     />
     <title>PSyKI · Symbolic knowledge injection in Python</title>
     <link rel="icon" href="mark.svg?v=2" />
-    <link rel="stylesheet" href="style.css?v=4" />
-    <script defer src="app.js?v=4"></script>
+    <link rel="stylesheet" href="style.css?v=5" />
+    <script defer src="app.js?v=5"></script>
     <link rel="stylesheet" href="publications.css" />
     <script defer src="publications.js"></script>
   </head>
@@ -29,78 +29,77 @@
         <div>
           <div class="eyebrow">Symbolic knowledge injection</div>
           <h1>Teach a model <span>your rules.</span></h1>
-          <p class="lead">
-            Turn domain knowledge into Keras layers, training penalties or constraints on
-            predictions. Explore how FaUCI changes income predictions across groups on UCI Adult.
+          <p class="lead">There are three main ways to inject symbolic knowledge into a model.</p>
+          <ul class="strategies">
+            <li><strong>Structuring</strong> builds rules into the network.</li>
+            <li>
+              <strong>Constraining</strong> guides training by rewarding agreement or penalizing
+              violations.
+            </li>
+            <li>
+              <strong>Embedding</strong> turns knowledge into numbers the model can take as input.
+            </li>
+          </ul>
+          <p class="source">
+            <a href="https://doi.org/10.1145/3645103">Ciatto et al. (2024) · §4.2.2, Fig. 9 ↗</a>
           </p>
           <div class="buttons">
-            <a class="pill primary" href="#quickstart">Get started ↓</a
-            ><a class="pill" href="#fairness">Explore the results</a>
+            <a class="pill primary" href="#quickstart">Try KINS &amp; KILL ↓</a
+            ><a class="pill" href="#methods">Browse methods</a>
           </div>
         </div>
-
         <div class="demo" id="demo">
           <div class="demo-top">
-            <strong>FaUCI · UCI Adult</strong><a href="#fairness">How it works ↓</a>
+            <strong>01 / Poker hand</strong><button hidden id="deal">Next hand ↻</button>
           </div>
-          <div class="comparison" hidden role="group" aria-label="Test results">
-            <button id="baseline" aria-pressed="false">Baseline</button
-            ><button id="selected" aria-pressed="true">With FaUCI</button>
-          </div>
-          <div aria-live="polite" aria-atomic="true">
-            <div class="rates">
-              <p>Predicted income above $50,000</p>
-              <div class="rate">
-                <span>Female</span>
-                <div><i id="female-bar" style="width: 54.63%"></i></div>
-                <b id="female">16.39%</b>
-              </div>
-              <div class="rate">
-                <span>Male</span>
-                <div><i id="male-bar" style="width: 61.23%"></i></div>
-                <b id="male">18.37%</b>
-              </div>
-              <div class="rate scale" aria-hidden="true">
-                <span></span>
-                <div><span>0%</span><span>15%</span><span>30%</span></div>
-              </div>
+          <div class="felt" aria-live="polite" aria-atomic="true">
+            <p>Do all five cards share a suit?</p>
+            <div
+              id="cards"
+              role="img"
+              aria-label="6 of hearts, 5 of hearts, ace of hearts, 9 of hearts, queen of hearts"
+            >
+              <span class="red">6<i>♥</i></span
+              ><span class="red">5<i>♥</i></span
+              ><span class="red">A<i>♥</i></span
+              ><span class="red">9<i>♥</i></span
+              ><span class="red">Q<i>♥</i></span>
             </div>
-            <dl class="metrics">
-              <div>
-                <dt>Accuracy</dt>
-                <dd id="accuracy">83.99%</dd>
-              </div>
-              <div>
-                <dt>DP</dt>
-                <dd id="dp">0.00987</dd>
-              </div>
-              <div>
-                <dt>Rate gap</dt>
-                <dd id="gap">1.97 pp</dd>
-              </div>
-            </dl>
-            <p class="result">
-              <b id="model">FaUCI · λ = 0.50</b> · Three runs on 16,281 test records. The gap is in
-              percentage points.
+            <p class="verdict">
+              <b id="verdict">Yes · All hearts</b> <span id="record">UCI row 923</span>
+            </p>
+          </div>
+          <div class="choices" role="group" aria-label="Where to inject the rule" hidden>
+            <button aria-pressed="true" id="kins">KINS</button
+            ><button aria-pressed="false" id="kill">KILL</button>
+          </div>
+          <div class="pathway" aria-live="polite" aria-atomic="true">
+            <div id="flow"><b>Suits + rules</b><span>→</span>Hidden layer<span>→</span>Scores</div>
+            <p id="explain">
+              <strong>Structuring.</strong> KINS builds a small network for the rule. The hidden
+              layer receives five suit values and two rule signals.
             </p>
           </div>
         </div>
       </div>
       <section id="quickstart">
         <div>
-          <div class="eyebrow">01 / Quickstart</div>
-          <h2>Try FaUCI on Adult.</h2>
+          <div class="eyebrow">01 / Poker · Quickstart</div>
+          <h2>One rule, two injectors.</h2>
           <p>
-            Reproduce the comparison above or
-            <a href="adult_pareto.json" download>download the results</a> to explore all 30 runs
-            without training.
+            In poker, five cards of the same suit make a flush. We ask only whether all suits
+            match, so straight and royal flushes count too.
           </p>
           <p>
-            Starting with logical rules?
-            <a
-              href="https://github.com/psykei/psyki-python/blob/e50533eafc55256d4f8c2dd6e81a59e50c32e407/README.md#inject-your-first-rule"
-              >Try KINS in Python ↗</a
-            >
+            The demo evaluates the rule directly. Switch between KINS and KILL to see where PSyKI
+            uses it. Run the Python example to inspect both networks after one training step.
+          </p>
+          <p><a href="poker.py" download>Download poker.py ↓</a></p>
+          <p class="source">
+            Four hands from <a href="https://doi.org/10.24432/C5KW38">UCI Poker Hand</a> by R.
+            Cattral and F. Oppacher,
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The binary label
+            is derived from the suits.
           </p>
         </div>
         <div>
@@ -137,54 +136,112 @@ python -m pip install &quot;psyki @ https://github.com/psykei/psyki-python/archi
             </div>
           </details>
 
-          <h3 class="step">2. Run the benchmark</h3>
+          <h3 class="step">2. Compare the two models</h3>
           <p>
-            Download
-            <a
-              href="https://raw.githubusercontent.com/psykei/psyki-python/e50533eafc55256d4f8c2dd6e81a59e50c32e407/examples/fauci_fairness.py"
-              >fauci_fairness.py</a
-            >
-            and run this command from the same directory. It fetches Adult from UCI, checks the
-            data and trains 30 models on CPU.
+            Save <a href="poker.py" download>poker.py</a> in your working directory. It contains
+            four real hands and the rule, so you can run it offline after installing PSyKI.
           </p>
           <div class="block">
             <div class="bar">Terminal<button class="copy" aria-live="polite">Copy</button></div>
-            <pre
-              tabindex="0"
-              aria-label="Run FaUCI"
-            ><code>python fauci_fairness.py --output my_results.json</code></pre>
+            <pre tabindex="0" aria-label="Terminal"><code>python poker.py</code></pre>
           </div>
-          <h3 class="step">3. Find the constraint</h3>
-          <p>
-            In the
-            <a
-              href="https://github.com/psykei/psyki-python/blob/e50533eafc55256d4f8c2dd6e81a59e50c32e407/examples/fauci_fairness.py"
-              >training function</a
-            >, column 0 holds the dataset’s Sex field. FaUCI combines the classification loss with
-            a demographic parity penalty on prediction scores. Set λ to zero for the baseline.
-          </p>
+          <p>The script uses the same base model and theory in both calls.</p>
           <div class="block">
             <div class="bar">
-              Python · training excerpt<button class="copy" aria-live="polite">Copy</button>
+              Python · injection step<button class="copy" aria-live="polite">Copy</button>
             </div>
             <pre
               tabindex="0"
-              aria-label="FaUCI training excerpt"
-            ><code>model = create_fauci_network(
-    base, 0, "discrete", "demographic_parity", mix
-)</code></pre>
+              aria-label="Python · injection step"
+            ><code>structured = Injector.kins(base).inject(rules)
+guided = Injector.kill(base).inject(rules)</code></pre>
           </div>
           <p>
-            Compare your JSON with the <a href="adult_pareto.json">recorded metrics</a>. Results
-            may vary across environments.
+            <strong>KINS · Structuring.</strong> The first hidden layer goes from five inputs to
+            seven. Two rule modules encode “same suit” and “mixed suits”. Learned weights determine
+            how much they influence the prediction.
+          </p>
+          <p>
+            <strong>KILL · Constraining.</strong> A Lambda layer uses the suits and the model’s
+            scores to adjust what the training loss sees. After training,
+            <code>guided.remove_constraints()</code> returns a model ending at the original Dense
+            output, with the learned weights.
+          </p>
+          <details>
+            <summary>View the complete Python example</summary>
+            <div class="block">
+              <div class="bar">
+                Python · poker.py<button class="copy" aria-live="polite">Copy</button>
+              </div>
+              <pre
+                tabindex="0"
+                aria-label="Python · poker.py"
+              ><code>&quot;&quot;&quot;One poker rule in two PSyKI injectors. Run with Python 3.11 or 3.12.&quot;&quot;&quot;
+
+import pandas as pd
+from tensorflow import keras
+from psyki.logic import Theory
+from psyki.ski import Injector
+
+keras.utils.set_random_seed(17)
+
+# Suit columns from UCI Poker Hand training rows 923, 11, 74 and 12.
+# R. Cattral &amp; F. Oppacher, https://doi.org/10.24432/C5KW38 (CC BY 4.0).
+# The new binary label means all suits match, including straight flushes.
+data = pd.DataFrame(
+    [[1, 1, 1, 1, 1, 1], [1, 2, 3, 1, 2, 0], [4, 4, 4, 4, 4, 1], [2, 2, 4, 2, 4, 0]],
+    columns=[&quot;S1&quot;, &quot;S2&quot;, &quot;S3&quot;, &quot;S4&quot;, &quot;S5&quot;, &quot;same_suit&quot;],
+)
+rules = Theory(
+    r&quot;&quot;&quot;
+    flush(A,B,C,D,E) :- A = B, A = C, A = D, A = E.
+    hand(S1,S2,S3,S4,S5,same) :- flush(S1,S2,S3,S4,S5).
+    hand(S1,S2,S3,S4,S5,mixed) :- \+ flush(S1,S2,S3,S4,S5).
+    &quot;&quot;&quot;,
+    data,
+    {&quot;mixed&quot;: 0, &quot;same&quot;: 1},
+)
+inputs = keras.Input(shape=(5,))
+hidden = keras.layers.Dense(8, activation=&quot;relu&quot;)(inputs)
+base = keras.Model(inputs, keras.layers.Dense(2, activation=&quot;softmax&quot;)(hidden))
+
+structured = Injector.kins(base).inject(rules)
+guided = Injector.kill(base).inject(rules)
+
+x = data.iloc[:, :5].to_numpy(dtype=&quot;float32&quot;)
+y = keras.utils.to_categorical(data.same_suit, 2)
+for model in (structured, guided):
+    model.compile(optimizer=&quot;adam&quot;, loss=&quot;categorical_crossentropy&quot;)
+    model.train_on_batch(x, y)
+
+# Inspect the graph after a single training step, without ranking the models.
+plain = guided.remove_constraints()
+print(&quot;Base hidden inputs&quot;, base.layers[1].input.shape[-1])
+print(&quot;KINS hidden inputs&quot;, structured.layers[-2].input.shape[-1])
+print(&quot;KILL output layer&quot;, type(guided.layers[-1]).__name__)
+print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
+</code></pre>
+            </div>
+          </details>
+          <p class="step">
+            Explore the
+            <a
+              href="https://github.com/psykei/psyki-python/blob/84e619888051030d8b497cc076c35ca7b7a29c26/test/resources/knowledge/poker.pl"
+              >full poker theory ↗</a
+            >
+            or see how <a href="#fairness">FaUCI guides learning on Adult ↓</a>.
           </p>
         </div>
       </section>
       <section id="methods">
         <div>
-          <div class="eyebrow">02 / Methods</div>
+          <div class="eyebrow">Method guide</div>
           <h2>Choose a method.</h2>
-          <p>Pick the task closest to yours. Expand an item to see which method to try first.</p>
+          <p>
+            PSyKI offers injectors for structuring and constraining. Embedding is a third strategy
+            in the review. For instance, an encoder can turn a knowledge graph into vectors before
+            a predictor sees them.
+          </p>
         </div>
         <div>
           <details>
@@ -228,15 +285,61 @@ python -m pip install &quot;psyki @ https://github.com/psykei/psyki-python/archi
       </section>
       <section id="fairness">
         <div>
-          <div class="eyebrow">03 / Fairness</div>
+          <div class="eyebrow">02 / Adult · Fairness</div>
           <h2>Measure the trade-off.</h2>
           <p>
-            Choose a metric that reflects the harm you want to examine. A penalty can guide
-            training. Always check disparities and model quality on held-out data.
+            FaUCI is another example of constraining. Here a penalty guides training toward similar
+            positive prediction rates across groups. Compare the baseline and FaUCI on UCI Adult.
           </p>
         </div>
         <div>
-          <h3>How much accuracy does a smaller gap cost?</h3>
+          <div class="demo" id="adult-demo">
+            <div class="demo-top">
+              <strong>FaUCI · UCI Adult</strong><a href="#reproduce">Run it ↓</a>
+            </div>
+            <div class="comparison" hidden role="group" aria-label="Test results">
+              <button id="baseline" aria-pressed="false">Baseline</button
+              ><button id="selected" aria-pressed="true">With FaUCI</button>
+            </div>
+            <div aria-live="polite" aria-atomic="true">
+              <div class="rates">
+                <p>Predicted income above $50,000</p>
+                <div class="rate">
+                  <span>Female</span>
+                  <div><i id="female-bar" style="width: 54.63%"></i></div>
+                  <b id="female">16.39%</b>
+                </div>
+                <div class="rate">
+                  <span>Male</span>
+                  <div><i id="male-bar" style="width: 61.23%"></i></div>
+                  <b id="male">18.37%</b>
+                </div>
+                <div class="rate scale" aria-hidden="true">
+                  <span></span>
+                  <div><span>0%</span><span>15%</span><span>30%</span></div>
+                </div>
+              </div>
+              <dl class="metrics">
+                <div>
+                  <dt>Accuracy</dt>
+                  <dd id="accuracy">83.99%</dd>
+                </div>
+                <div>
+                  <dt>DP</dt>
+                  <dd id="dp">0.00987</dd>
+                </div>
+                <div>
+                  <dt>Rate gap</dt>
+                  <dd id="gap">1.97 pp</dd>
+                </div>
+              </dl>
+              <p class="result">
+                <b id="model">FaUCI · λ = 0.50</b> · Three runs on 16,281 test records. The gap is
+                in percentage points.
+              </p>
+            </div>
+          </div>
+          <h3 class="step">How much accuracy does a smaller gap cost?</h3>
           <p>
             On <a href="https://archive.ics.uci.edu/dataset/2/adult">UCI Adult</a>, the positive
             prediction rate gap between the Female and Male categories fell from
@@ -319,7 +422,7 @@ python -m pip install &quot;psyki @ https://github.com/psykei/psyki-python/archi
           </p>
           <p>
             <a
-              href="https://github.com/psykei/psyki-python/blob/e50533eafc55256d4f8c2dd6e81a59e50c32e407/examples/README.md"
+              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/examples/README.md"
               >Protocol and variability across seeds ↗</a
             >
             · <a href="adult_pareto.json" download>All runs ↓</a>
@@ -329,6 +432,52 @@ python -m pip install &quot;psyki @ https://github.com/psykei/psyki-python/archi
             <a href="https://doi.org/10.24432/C5XW20">Adult (1996)</a>,
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
           </p>
+          <details id="reproduce">
+            <summary>Reproduce the Adult experiment</summary>
+            <p>Use the environment from the <a href="#quickstart">poker quickstart</a>.</p>
+            <h3 class="step">Run the benchmark</h3>
+            <p>
+              Download
+              <a
+                href="https://raw.githubusercontent.com/psykei/psyki-python/52601ed849a7021fc85a68045a630f8762af82d8/examples/fauci_fairness.py"
+                >fauci_fairness.py</a
+              >
+              and run this command from the same directory. It fetches Adult from UCI, checks the
+              data and trains 30 models on CPU.
+            </p>
+            <div class="block">
+              <div class="bar">Terminal<button class="copy" aria-live="polite">Copy</button></div>
+              <pre
+                tabindex="0"
+                aria-label="Run FaUCI"
+              ><code>python fauci_fairness.py --output my_results.json</code></pre>
+            </div>
+            <h3 class="step">Find the constraint</h3>
+            <p>
+              In the
+              <a
+                href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/examples/fauci_fairness.py"
+                >training function</a
+              >, column 0 holds the dataset’s Sex field. FaUCI combines the classification loss
+              with a demographic parity penalty on prediction scores. Set λ to zero for the
+              baseline.
+            </p>
+            <div class="block">
+              <div class="bar">
+                Python · training excerpt<button class="copy" aria-live="polite">Copy</button>
+              </div>
+              <pre
+                tabindex="0"
+                aria-label="FaUCI training excerpt"
+              ><code>model = create_fauci_network(
+    base, 0, "discrete", "demographic_parity", mix
+)</code></pre>
+            </div>
+            <p>
+              Compare your JSON with the <a href="adult_pareto.json">recorded metrics</a>. Results
+              may vary across environments.
+            </p>
+          </details>
           <h3 class="step">A different constraint in SKI-lang</h3>
           <div class="block">
             <div class="bar">
@@ -343,7 +492,7 @@ python -m pip install &quot;psyki @ https://github.com/psykei/psyki-python/archi
             SP measures the largest gap between group means of predicted probabilities. This rule
             penalizes the part above 0.1 in each batch.
             <a
-              href="https://github.com/psykei/psyki-python/blob/e50533eafc55256d4f8c2dd6e81a59e50c32e407/wiki/fairness_constraints.md"
+              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/wiki/fairness_constraints.md"
               >Try the full example ↗</a
             >
           </p>
@@ -351,7 +500,7 @@ python -m pip install &quot;psyki @ https://github.com/psykei/psyki-python/archi
       </section>
       <section id="publications">
         <div>
-          <div class="eyebrow">04 / Publications</div>
+          <div class="eyebrow">Publications</div>
           <h2>PSyKI in research.</h2>
           <p>
             Find studies that use or extend PSyKI, papers about the platform and works that cite
@@ -393,29 +542,30 @@ python -m pip install &quot;psyki @ https://github.com/psykei/psyki-python/archi
       </section>
       <section id="research">
         <div>
-          <div class="eyebrow">05 / Research</div>
+          <div class="eyebrow">Research</div>
           <h2>Go deeper.</h2>
           <p>Connect the code to the papers, reproduce an example or help improve the project.</p>
         </div>
         <div>
           <div class="resources">
+            <a href="https://doi.org/10.1145/3645103">Systematic review of SKI and SKE</a>
             <a
-              href="https://github.com/psykei/psyki-python/blob/e50533eafc55256d4f8c2dd6e81a59e50c32e407/RESEARCH.md"
+              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/RESEARCH.md"
               >Research guide and applications</a
             ><a
-              href="https://github.com/psykei/psyki-python/blob/e50533eafc55256d4f8c2dd6e81a59e50c32e407/wiki/output_constraints.md"
+              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/wiki/output_constraints.md"
               >Output constraints and examples</a
             ><a
-              href="https://github.com/psykei/psyki-python/blob/e50533eafc55256d4f8c2dd6e81a59e50c32e407/wiki/skilang.md"
+              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/wiki/skilang.md"
               >SKI-lang guide</a
             ><a
-              href="https://github.com/psykei/psyki-python/blob/e50533eafc55256d4f8c2dd6e81a59e50c32e407/wiki/fauci.md"
+              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/wiki/fauci.md"
               >FaUCI guide</a
             ><a
-              href="https://github.com/psykei/psyki-python/blob/e50533eafc55256d4f8c2dd6e81a59e50c32e407/wiki/fairness_constraints.md"
+              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/wiki/fairness_constraints.md"
               >Fairness objectives</a
             ><a
-              href="https://github.com/psykei/psyki-python/blob/e50533eafc55256d4f8c2dd6e81a59e50c32e407/CITATION.md"
+              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/CITATION.md"
               >Cite PSyKI</a
             ><a href="https://github.com/psykei/psyki-python/graphs/contributors">Contributors</a
             ><a href="https://github.com/psykei/psyki-python/issues">Report an issue</a
@@ -436,7 +586,7 @@ python -m pip install &quot;psyki @ https://github.com/psykei/psyki-python/archi
         <a href="https://pypi.org/project/psyki/">PyPI ↗</a
         ><a href="https://github.com/psykei/psyki-python/releases">Releases ↗</a
         ><a
-          href="https://github.com/psykei/psyki-python/blob/e50533eafc55256d4f8c2dd6e81a59e50c32e407/LICENSE"
+          href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/LICENSE"
           >Apache 2.0 ↗</a
         >
       </div>
