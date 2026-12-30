@@ -149,7 +149,8 @@ class Lukasiewicz(ConstrainingFuzzifier):
         if node.op.symbol == Assignment.symbol:
             assert isinstance(node.lhs, Variable)
             if node.lhs in local_mapping.keys():
-                node.op = Equal()
+                # This call binds the result. Other calls may still need the assignment.
+                node = Expression(node.lhs, node.rhs, Equal())
             else:
                 local_mapping[node.lhs] = node.rhs
         l, r = self._visit(node.lhs, local_mapping, substitutions), self._visit(
