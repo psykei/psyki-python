@@ -2,7 +2,11 @@
 
 GitHub Pages serves this branch directly. Preview with `python -m http.server 8000 --bind 127.0.0.1` at its root. The CSS, JavaScript and licensed fonts are local. No build step is needed.
 
-The first example compares KINS and KILL using the suit columns of UCI Poker Hand training rows 923, 11, 74 and 12. Verify that Next hand shows the four original hands in order and that each injector explains the correct step. Run `python poker.py` and keep its inline copy in index.html identical. The browser evaluates the suit rule directly. Only the Python example trains the networks.
+The hand viewer loads predictions from [poker_comparison.json](poker_comparison.json). Reproduce the nine runs with [poker_comparison.py](poker_comparison.py) using the versions and instructions at the top of the file. The script can use a local checkout of the 0.6.0 resources or download them. It checks every input file before training. Only the neural network input is sorted. The viewer preserves the original UCI card order.
+
+Run `python tools/check_poker.py` to validate the saved metrics and scores. Pass the original poker-test.csv path as an optional argument to verify card order and labels. Check both radio choices on the same hand, all ten classes, both directions of disagreement and the next/previous wraparound. Compare accuracy, per-class recall, macro F1 and seed-specific errors with the JSON. Update the description, overlap counts and interpretation in index.html if changing the protocol. The smaller [poker.py](poker.py) example demonstrates injection on four training hands with a binary suit target. Keep the inline copy identical.
+
+The organisation logo in [brand/](brand/) uses the letter paths and colours from both project marks. The horizontal SVGs have transparent backgrounds. Use the square 1024 px PNGs for avatars. The PSyKE footer carries the same light-background SVG.
 
 The second demo reads the recorded examples/adult_pareto.json from the main branch, copied here as adult_pareto.json. Update it together with the fallback numbers, source links and selection protocol in index.html. Check baseline and selected results, the validation chart and all ten table rows.
 
