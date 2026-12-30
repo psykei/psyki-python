@@ -9,8 +9,8 @@
     />
     <title>PSyKI · Symbolic knowledge injection in Python</title>
     <link rel="icon" href="mark.svg?v=2" />
-    <link rel="stylesheet" href="style.css?v=7" />
-    <script defer src="app.js?v=7"></script>
+    <link rel="stylesheet" href="style.css?v=8" />
+    <script defer src="app.js?v=8"></script>
     <link rel="stylesheet" href="publications.css" />
     <script defer src="publications.js"></script>
   </head>
@@ -57,7 +57,7 @@
             </div>
           </div>
           <p id="fallback" class="result">
-            Compare the networks using the <a href="poker_comparison.json">saved predictions</a> or
+            Compare the networks using the <a href="poker_comparison.json?v=8">saved predictions</a> or
             <a href="#quickstart">run the experiment</a>.
           </p>
           <div id="poker" hidden>
@@ -85,7 +85,7 @@
                   <tr>
                     <th>Network</th>
                     <th>This hand</th>
-                    <th>Test accuracy</th>
+                    <th>Mean accuracy</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -106,7 +106,7 @@
                 <summary>Show all ten class scores</summary>
                 <table class="scores">
                   <caption>
-                    Softmax output for this hand · seed 17
+                    Softmax output for this hand · seed 42
                   </caption>
                   <thead>
                     <tr>
@@ -120,7 +120,8 @@
               </details>
             </div>
             <p class="result">
-              Selected hands from seed 17. Mean accuracy across three runs on 1,000,000 test hands.
+              <b id="model-wins"></b><br />
+              UCI order · predictions from seed 42 · 1,000,000 test hands per run.
               <a href="#benchmark">Compare all classes ↓</a>
             </p>
           </div>
@@ -321,10 +322,10 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
           </details>
           <h3 class="step">3. Reproduce the ten-class comparison</h3>
           <p>
-            Save <a href="poker_comparison.py" download>poker_comparison.py</a> and run it with
-            Python 3.11. The script downloads the data and rules, trains nine models on CPU and
-            saves <a href="poker_comparison.json">the results</a>. See the script for exact package
-            versions.
+            Save <a href="poker_comparison.py?v=8" download>poker_comparison.py</a> and run it with
+            Python 3.11 and JDK 17. The script verifies the data and rules, then trains all
+            three models on CPU. Start with seed 42 to reproduce the hands in the viewer.
+            The script lists the exact package versions.
           </p>
           <div class="block">
             <div class="bar">
@@ -333,8 +334,13 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
             <pre
               tabindex="0"
               aria-label="Run the comparison"
-            ><code>PYTHONHASHSEED=0 python poker_comparison.py</code></pre>
+            ><code>PYTHONHASHSEED=0 python poker_comparison.py --first-seed</code></pre>
           </div>
+          <p>
+            This writes <code>poker_preview.json</code>. Remove <code>--first-seed</code> to
+            reproduce the <a href="poker_comparison.json?v=8">full comparison</a> with
+            90 training runs. Allow several hours on a laptop.
+          </p>
           <details id="benchmark" open>
             <summary>Which hands do the networks recognise?</summary>
             <p>
@@ -344,7 +350,7 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
             <div id="breakdown" hidden>
               <table id="recall">
                 <caption>
-                  Mean recall across three seeds · UCI test set
+                  Mean recall across 30 seeds · UCI test set
                 </caption>
                 <thead>
                   <tr>
@@ -357,35 +363,38 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
                 <tbody></tbody>
                 <tfoot></tfoot>
               </table>
-              <table id="errors">
-                <caption>
-                  Misclassified hands per million, by training seed
-                </caption>
-                <thead>
-                  <tr>
-                    <th>Seed</th>
-                    <th>Baseline</th>
-                    <th>KILL</th>
-                    <th>KINS</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
               <p id="kill-comparison"></p>
               <p>
-                With seed 43, KILL missed every four of a kind. Neither KILL nor the baseline
-                recognised any of the 1,996 flushes in any run. These rare hands have little
-                effect on overall accuracy.
+                In <a href="#demo" data-hand-row="161">hand 161</a>, KILL spots two sixes
+                separated by a jack. The baseline misses the pair. In
+                <a href="#demo" data-hand-row="44">hand 44</a>, KILL predicts a pair where
+                the baseline correctly sees a high card.
               </p>
               <p>
-                KINS classified every test hand correctly in all three runs. Here the rules already
-                describe how to identify each hand, and KINS can use them at prediction time. The
-                result depends on this unusually complete domain knowledge.
+                KILL uses the rules during training. KINS keeps the rule outputs at prediction
+                time, so it can still check for a pair or a straight when it sees a new hand.
+                The rules here cover all ten hand types. KINS met the training tolerance
+                after one epoch in all 30 runs.
               </p>
+              <details id="paired-runs">
+                <summary>Compare errors for each seed</summary>
+                <table id="errors">
+                  <caption>Misclassified hands out of 1,000,000</caption>
+                  <thead>
+                    <tr>
+                      <th>Seed</th>
+                      <th>Baseline</th>
+                      <th>KILL</th>
+                      <th>KINS</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </details>
             </div>
             <p>
               <a href="#demo">Back to the hands ↑</a> ·
-              <a href="poker_comparison.json">Full results and confusion matrices ↗</a>
+              <a href="poker_comparison.json?v=8">Full results and confusion matrices ↗</a>
             </p>
           </details>
           <details>
@@ -397,9 +406,22 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
               They do not identify which version of the training layer produced those predictions.
             </p>
             <p>
-              This demo sorts cards by rank, rescales the network input and trains for 50 fixed
-              epochs. The study used the original card order and early stopping.
-              Compare models within the same experiment.
+              This comparison follows the <a href="https://github.com/MatteoMagnini/kill-experiments-woa-2022/blob/bd1da84a38dd936c86618fd7f75cce70f855cbcc/setup.py#L95-L106">WOA experiment code</a>,
+              which builds three hidden layers. We use PSyKI 0.7.0, match the initial weights
+              within each seed and include KINS as a third model.
+            </p>
+          </details>
+          <details>
+            <summary>Why does card order matter?</summary>
+            <p>
+              In test hand 3, the ranks are 9, 6, 4, 2, 9. The two nines are at opposite
+              ends. Sorting by rank puts them together. In the UCI test file, only 39.87% of
+              one-pair hands have adjacent matching cards. Sorting makes that 100%.
+            </p>
+            <p>
+              All three models see the cards exactly as shown in the viewer, in the order
+              recorded by UCI. Each input alternates suit and rank, with the original values
+              for all five cards.
             </p>
           </details>
           <details>
@@ -407,22 +429,30 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
             <p>
               We used the official split of 25,010 training and 1,000,000 test rows. In 9,491 test
               rows the same five cards also appear in training, possibly in a different order. That
-              includes all three royal flushes in the test set. We sorted cards by rank for the
-              models and kept the original order in the viewer.
+              includes all three royal flushes in the test set. We kept every row.
             </p>
             <p>
-              For each seed (17, 29 and 43) all three networks started from the same base weights.
-              Two hidden layers of 128 ReLU units feed a ten-way softmax. We trained for 50 epochs
-              with Adam, one-hot labels, categorical cross-entropy and batches of 128.
-              We removed the additive KILL layer before testing. KINS keeps
-              extra rule inputs in the first hidden layer. This gives it 22,279 parameters in
-              total, compared with 19,210 for the two other networks at test time.
+              For each of the 30 seeds from the WOA code, all three networks started from the
+              same weights in the layers they share. Three hidden layers of 128 ReLU units feed a ten-way softmax.
+              We used Adam, sparse categorical cross-entropy and batches of 32.
             </p>
             <p>
-              The viewer shows recorded predictions from seed 17. It includes the first 20 test
+              The <a href="https://github.com/MatteoMagnini/kill-experiments-woa-2022/blob/bd1da84a38dd936c86618fd7f75cce70f855cbcc/resources/execution/__init__.py#L21-L72">stopping rule</a>
+              uses training data alone. It stops after five failures to improve accuracy
+              above 90%, or when more than 99% of hands have all ten outputs within 0.25
+              of their targets. On early stopping we restore the weights with the best training
+              accuracy. Otherwise we keep the weights at epoch 100.
+            </p>
+            <p>
+              We removed the additive KILL layer before testing. Both KILL and the baseline
+              then have 35,722 parameters. KINS retains its rule inputs in the first hidden
+              layer and has 38,791 parameters.
+            </p>
+            <p>
+              The viewer shows recorded predictions from seed 42. It includes the first 20 test
               rows, the first three per class and up to three examples per ordered pair of models
-              where only one is correct. The opening hand shows a KILL win. Use the full test set
-              above to compare performance.
+              where only one is correct. We chose the opening hand to illustrate a pair that
+              KILL recognised. The accuracy figures include every test hand.
             </p>
           </details>
         </div>

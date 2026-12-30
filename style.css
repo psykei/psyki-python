@@ -865,6 +865,19 @@ svg + figcaption {
 .penalty strong {
   color: var(--accent);
 }
+#paired-runs {
+  padding: 8px 0;
+  border: none;
+}
+#paired-runs summary {
+  font-size: 16px;
+  color: var(--accent);
+}
+#errors td,
+#errors th {
+  font-variant-numeric: tabular-nums;
+  padding: 7px 3px;
+}
 #recall {
   font-size: 15px;
   font-variant-numeric: tabular-nums;

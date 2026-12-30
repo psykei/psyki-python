@@ -118,6 +118,18 @@ const descriptions = {
   ]
 };
 
+function comparison(models, method, testRows) {
+  const name = method.toUpperCase();
+  const differences = models[method].runs.map((run, i) =>
+    Math.round((run.accuracy - models.baseline.runs[i].accuracy) * testRows)
+  );
+  const wins = differences.filter((d) => d > 0).length;
+  return {
+    summary: `${name} made fewer errors than the baseline in ${wins} of ${differences.length} runs.`,
+    average: differences.reduce((sum, d) => sum + d, 0) / differences.length
+  };
+}
+
 function showRecall({ metadata, models }) {
   const table = byId('recall');
   function addRow(section, label, count, values) {
@@ -165,17 +177,12 @@ function showRecall({ metadata, models }) {
       row.insertCell().textContent = errors.toLocaleString('en-US');
     }
   });
-  const differences = models.kill.runs.map((run, i) =>
-    Math.round((run.accuracy - models.baseline.runs[i].accuracy) * metadata.test_rows)
-  );
-  const average = differences.reduce((sum, d) => sum + d, 0) / differences.length;
-  const wins = differences.filter((d) => d > 0).length;
+  const { average, summary } = comparison(models, 'kill', metadata.test_rows);
   const change = Math.abs(average).toLocaleString('en-US', { maximumFractionDigits: 1 });
   const result = average === 0
     ? 'KILL and the baseline made the same number of errors on average.'
-    : `Additive KILL made ${change} ${average > 0 ? 'fewer' : 'more'} errors per million than the baseline on average.`;
-  byId('kill-comparison').textContent =
-    `${result} KILL beat the baseline in ${wins} of ${differences.length} runs.`;
+    : `Across all runs, that amounts to ${change} ${average > 0 ? 'fewer' : 'more'} errors per million hands on average.`;
+  byId('kill-comparison').textContent = `${summary} ${result}`;
   byId('breakdown').hidden = false;
 }
 
@@ -226,10 +233,13 @@ function showScores(classes, hand, method) {
 }
 
 async function setupPoker() {
-  const response = await fetch('poker_comparison.json?v=7');
+  const response = await fetch('poker_comparison.json?v=8');
   if (!response.ok) throw new Error('Missing predictions');
   const data = await response.json();
-  if (data.metadata.kill_formula !== 'additive') throw new Error('Outdated KILL results');
+  if (data.metadata.kill_formula !== 'additive' || !data.metadata.input_sha256 ||
+      data.metadata.sample_seed !== 42 || data.metadata.seeds.length !== 30) {
+    throw new Error('Outdated poker results');
+  }
   const {
     models,
     hands,
@@ -238,15 +248,19 @@ async function setupPoker() {
   showRecall(data);
   const selector = byId('hand');
   classes.forEach((label, i) => selector.add(new Option(label, i)));
-  // Start with a concrete disagreement, then walk in test-file order.
-  let index = hands.findIndex(
-    (h) => h.kill.predicted === h.actual && h.baseline.predicted !== h.actual
-  );
-  if (index < 0)
-    index = Math.max(
-      0,
-      hands.findIndex((h) => h.kill.predicted !== h.baseline.predicted)
-    );
+  // The two examples in the benchmark show opposite outcomes from seed 42.
+  const examples = document.querySelectorAll('#benchmark [data-hand-row]');
+  const rowIndex = (link) => hands.findIndex((h) => h.row === Number(link.dataset.handRow));
+  let index = Math.max(0, rowIndex(examples[0]));
+  for (const link of examples) {
+    link.addEventListener('click', () => {
+      const match = rowIndex(link);
+      if (match < 0) return;
+      index = match;
+      byId('kill').checked = true;
+      display();
+    });
+  }
   function display() {
     const hand = hands[index];
     const method = document.querySelector('input[name=injector]:checked').value;
@@ -257,6 +271,7 @@ async function setupPoker() {
     selector.value = String(hand.actual);
     showCards(hand);
     byId('method').textContent = method.toUpperCase();
+    byId('model-wins').textContent = comparison(models, method, data.metadata.test_rows).summary;
     for (const [prefix, model] of [
       ['base', 'baseline'],
       ['rule', method]
