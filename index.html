@@ -105,24 +105,21 @@
         <div>
           <h3>1. Prepare your environment</h3>
           <p>
-            <strong>0.6.0 preview.</strong> The commands below install the exact revision used in
-            this guide from
-            <a
-              href="https://github.com/psykei/psyki-python/tree/84e619888051030d8b497cc076c35ca7b7a29c26"
-              >GitHub</a
-            >. The current PyPI release does not include SKI-lang.
+            Install <a href="https://pypi.org/project/psyki/0.6.0/">PSyKI 0.6.0 from PyPI</a>
+            to run both examples. This release includes SKI-lang.
           </p>
           <p>
             Use Python 3.11 or 3.12. Install JDK 17 for tuProlog and set <code>JAVA_HOME</code> to
-            the JDK directory. Already in a virtual environment? Run just the last line.
+            the JDK directory. For Python 3.12, replace 3.11 with 3.12 in the first command.
+            Already in a virtual environment? Run just the last line.
           </p>
           <div class="block">
             <div class="bar">
               macOS / Linux<button class="copy" aria-live="polite">Copy</button>
             </div>
-            <pre tabindex="0" aria-label="macOS / Linux code"><code>python3 -m venv .venv
+            <pre tabindex="0" aria-label="macOS / Linux code"><code>python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install &quot;psyki @ https://github.com/psykei/psyki-python/archive/84e619888051030d8b497cc076c35ca7b7a29c26.zip&quot;</code></pre>
+python -m pip install psyki==0.6.0</code></pre>
           </div>
           <details>
             <summary>Windows PowerShell</summary>
@@ -132,7 +129,7 @@ python -m pip install &quot;psyki @ https://github.com/psykei/psyki-python/archi
               </div>
               <pre tabindex="0" aria-label="PowerShell code"><code>py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install &quot;psyki @ https://github.com/psykei/psyki-python/archive/84e619888051030d8b497cc076c35ca7b7a29c26.zip&quot;</code></pre>
+python -m pip install psyki==0.6.0</code></pre>
             </div>
           </details>
 
@@ -226,7 +223,7 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
           <p class="step">
             Explore the
             <a
-              href="https://github.com/psykei/psyki-python/blob/84e619888051030d8b497cc076c35ca7b7a29c26/test/resources/knowledge/poker.pl"
+              href="https://github.com/psykei/psyki-python/blob/0.6.0/test/resources/knowledge/poker.pl"
               >full poker theory ↗</a
             >
             or see how <a href="#fairness">FaUCI guides learning on Adult ↓</a>.
@@ -421,8 +418,7 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
             the test set.
           </p>
           <p>
-            <a
-              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/examples/README.md"
+            <a href="https://github.com/psykei/psyki-python/blob/0.6.0/examples/README.md"
               >Protocol and variability across seeds ↗</a
             >
             · <a href="adult_pareto.json" download>All runs ↓</a>
@@ -439,7 +435,7 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
             <p>
               Download
               <a
-                href="https://raw.githubusercontent.com/psykei/psyki-python/52601ed849a7021fc85a68045a630f8762af82d8/examples/fauci_fairness.py"
+                href="https://raw.githubusercontent.com/psykei/psyki-python/0.6.0/examples/fauci_fairness.py"
                 >fauci_fairness.py</a
               >
               and run this command from the same directory. It fetches Adult from UCI, checks the
@@ -456,7 +452,7 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
             <p>
               In the
               <a
-                href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/examples/fauci_fairness.py"
+                href="https://github.com/psykei/psyki-python/blob/0.6.0/examples/fauci_fairness.py"
                 >training function</a
               >, column 0 holds the dataset’s Sex field. FaUCI combines the classification loss
               with a demographic parity penalty on prediction scores. Set λ to zero for the
@@ -492,7 +488,7 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
             SP measures the largest gap between group means of predicted probabilities. This rule
             penalizes the part above 0.1 in each batch.
             <a
-              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/wiki/fairness_constraints.md"
+              href="https://github.com/psykei/psyki-python/blob/0.6.0/wiki/fairness_constraints.md"
               >Try the full example ↗</a
             >
           </p>
@@ -549,24 +545,18 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
         <div>
           <div class="resources">
             <a href="https://doi.org/10.1145/3645103">Systematic review of SKI and SKE</a>
-            <a
-              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/RESEARCH.md"
+            <a href="https://github.com/psykei/psyki-python/blob/0.6.0/RESEARCH.md"
               >Research guide and applications</a
-            ><a
-              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/wiki/output_constraints.md"
+            ><a href="https://github.com/psykei/psyki-python/blob/0.6.0/wiki/output_constraints.md"
               >Output constraints and examples</a
-            ><a
-              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/wiki/skilang.md"
+            ><a href="https://github.com/psykei/psyki-python/blob/0.6.0/wiki/skilang.md"
               >SKI-lang guide</a
-            ><a
-              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/wiki/fauci.md"
+            ><a href="https://github.com/psykei/psyki-python/blob/0.6.0/wiki/fauci.md"
               >FaUCI guide</a
             ><a
-              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/wiki/fairness_constraints.md"
+              href="https://github.com/psykei/psyki-python/blob/0.6.0/wiki/fairness_constraints.md"
               >Fairness objectives</a
-            ><a
-              href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/CITATION.md"
-              >Cite PSyKI</a
+            ><a href="https://github.com/psykei/psyki-python/blob/0.6.0/CITATION.md">Cite PSyKI</a
             ><a href="https://github.com/psykei/psyki-python/graphs/contributors">Contributors</a
             ><a href="https://github.com/psykei/psyki-python/issues">Report an issue</a
             ><a
@@ -585,10 +575,7 @@ print(&quot;After removal&quot;, type(plain.layers[-1]).__name__)
       <div class="links">
         <a href="https://pypi.org/project/psyki/">PyPI ↗</a
         ><a href="https://github.com/psykei/psyki-python/releases">Releases ↗</a
-        ><a
-          href="https://github.com/psykei/psyki-python/blob/52601ed849a7021fc85a68045a630f8762af82d8/LICENSE"
-          >Apache 2.0 ↗</a
-        >
+        ><a href="https://github.com/psykei/psyki-python/blob/0.6.0/LICENSE">Apache 2.0 ↗</a>
       </div>
       <a href="https://psykei.github.io/psyke-python/">Extract rules with PSyKE →</a>
     </footer>
