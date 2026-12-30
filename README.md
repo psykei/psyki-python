@@ -17,17 +17,17 @@
 
 **Teach a Keras model what you already know.** PSyKI (Platform for Symbolic Knowledge Injection) turns domain rules into neural network components or training penalties. You can also enforce a hierarchy of output labels and measure how a fairness penalty affects predictions.
 
-[Interactive demo](https://psykei.github.io/psyki-python/) · [Fairness example](https://github.com/psykei/psyki-python/blob/main/examples/fauci_fairness.py) · [Research guide](https://github.com/psykei/psyki-python/blob/main/RESEARCH.md) · [Cite PSyKI](https://github.com/psykei/psyki-python/blob/main/CITATION.md) · [Issues](https://github.com/psykei/psyki-python/issues)
+[Interactive demo](https://psykei.github.io/psyki-python/) · [Fairness example](https://github.com/psykei/psyki-python/blob/main/examples/fauci_fairness.py) · [Publications](https://psykei.github.io/psyki-python/#publications) · [Research guide](https://github.com/psykei/psyki-python/blob/main/RESEARCH.md) · [Cite PSyKI](https://github.com/psykei/psyki-python/blob/main/CITATION.md) · [Issues](https://github.com/psykei/psyki-python/issues)
 
 ## Install
 
 Use **Python 3.11 or 3.12** in a virtual environment and **JDK 17** for the [tuProlog bridge](https://github.com/tuProlog/2ppy). Set `JAVA_HOME` to the JDK directory before starting Python.
 
 ```bash
-python -m pip install "psyki==0.6.0"
+python -m pip install "psyki @ https://github.com/psykei/psyki-python/archive/84e619888051030d8b497cc076c35ca7b7a29c26.zip"
 ```
 
-This release uses TensorFlow 2.21 and Keras 3. See [pyproject.toml](https://github.com/psykei/psyki-python/blob/main/pyproject.toml) for dependency ranges.
+This command installs the 0.6.0 preview used for the Adult benchmark, with TensorFlow 2.22.1 and Keras 3. See [pyproject.toml](https://github.com/psykei/psyki-python/blob/main/pyproject.toml) for dependency ranges.
 
 ## Inject your first rule
 
@@ -57,13 +57,13 @@ This prints `[0 0 1 1]` on the four training examples. The last column of `data`
 
 ## Choose a rule language
 
-Use the Prolog dialect above for input rules. For relationships between output labels, [propositional logic](https://github.com/psykei/psyki-python/blob/main/wiki/output_constraints.md#propositional-rules) is enough. Here a cat or a dog must also be a pet.
+Use the Prolog dialect above for input rules. For relationships between output labels, [propositional logic](https://github.com/psykei/psyki-python/blob/main/wiki/output_constraints.md#propositional-rules) is enough. For a multi-label poker model, a full house contains both a pair and three of a kind.
 
 ```python
 from psyki.logic import Theory
 
-labels = {"cat": 0, "dog": 1, "pet": 2}
-rules = Theory.from_propositional("cat -> pet\ndog -> pet", labels)
+labels = {"full_house": 0, "has_pair": 1, "has_triple": 2}
+rules = Theory.from_propositional("full_house -> has_pair\nfull_house -> has_triple", labels)
 ```
 
 Use [SKI-lang](https://github.com/psykei/psyki-python/blob/main/wiki/skilang.md) to describe features, dense neural layers and training objectives in YAML. This excerpt from the [complete example](https://github.com/psykei/psyki-python/blob/main/wiki/fairness_constraints.md#ski-lang-example) combines supervision, a statistical parity threshold and a goal of maximizing a symmetric disparate impact score.
@@ -91,22 +91,24 @@ The SP term penalizes gaps above 0.1 between the highest and lowest mean predict
 | Enforce child-to-parent implications | [Max Constraint](https://github.com/psykei/psyki-python/blob/main/wiki/output_constraints.md#max-constraint-module-and-loss) | Use an acyclic hierarchy and a common decision threshold. |
 | Reduce group disparity in a binary classifier | [FaUCI](https://github.com/psykei/psyki-python/blob/main/wiki/fauci.md) | Train the model returned by `create_fauci_network`. |
 
-## Compare accuracy and group disparity
+## Explore the FaUCI trade-off on Adult
 
-Run [the offline FaUCI example](https://github.com/psykei/psyki-python/blob/main/examples/fauci_fairness.py) from a checkout. It trains two independent classifiers with identical initial weights and 800 synthetic examples. Group membership influences the labels by design.
+[Try the interactive demo](https://psykei.github.io/psyki-python/#demo) or [reproduce the experiment](https://github.com/psykei/psyki-python/blob/main/examples/README.md). On [UCI Adult](https://doi.org/10.24432/C5XW20), the model predicts whether annual income exceeds $50,000. FaUCI adds a penalty for disparities in mean predicted probabilities across the dataset's two recorded sex categories.
+
+We trained 10 configurations with three seeds each. Five configurations were Pareto optimal on validation data. We chose the lowest decision DP among those with at least 80% accuracy and within two percentage points of the strongest unconstrained baseline. The official test set stayed separate until selection.
+
+| Mean on 16,281 test rows | Accuracy | Decision DP ↓ | Positive rate, Female | Positive rate, Male | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline · width 64, λ = 0 | 85.69% | 0.09416 | 8.39% | 27.23% | 0.679 |
+| FaUCI · width 64, λ = 0.50 | **83.99%** | **0.00987** | 16.39% | 18.37% | 0.612 |
+
+At a 0.5 threshold, PSyKI's decision DP averages the absolute deviations of the two groups' positive rates from the overall rate. With two groups this equals half their absolute gap. That gap fell from 18.83 to 1.97 percentage points. Accuracy fell by 1.70 points and F1 also declined. This comparison concerns one metric, dataset and split.
+
+Run the following command from a checkout after installation. The script downloads the original UCI files if the local cache is absent. The [saved report](https://github.com/psykei/psyki-python/blob/main/examples/adult_pareto.json) includes individual runs and standard deviations.
 
 ```bash
-python examples/fauci_fairness.py
+python examples/fauci_fairness.py --output my_results.json
 ```
-
-One run on 100 held-out examples per group gave the following results at a decision threshold of 0.5.
-
-| Model | Accuracy | Group 0 positive rate | Group 1 positive rate | Disparity |
-| --- | ---: | ---: | ---: | ---: |
-| Baseline | 90.5% | 34% | 65% | 0.155 |
-| FaUCI (`lambda_value=0.6`) | 73.5% | 52% | 45% | 0.035 |
-
-Here `demographic_parity` measures the average absolute distance of each group's positive rate from the overall rate. The penalty reduced that distance at a cost of 17 percentage points in accuracy. A single metric on synthetic data cannot establish fairness in practice.
 
 ## Research and development
 
