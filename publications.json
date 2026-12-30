@@ -1,0 +1,452 @@
+{
+  "project": "psyki",
+  "updated": "2026-12-30",
+  "papers": [
+    {
+      "title": "On the Design of PSyKI: A Platform for Symbolic Knowledge Injection into Sub-symbolic Predictors",
+      "year": 2022,
+      "authors": [
+        "Matteo Magnini",
+        "Giovanni Ciatto",
+        "Andrea Omicini"
+      ],
+      "doi": "10.1007/978-3-031-15565-9_6",
+      "url": "https://cris.unibo.it/retrieve/15cc9d77-600d-489b-8482-4fa69a8ad99e/ski-extraamas-2022.pdf",
+      "relation": "core",
+      "evidence": "Section 3 introduces the PSyKI architecture and explains how injectors, theories and fuzzifiers cooperate."
+    },
+    {
+      "title": "KINS: Knowledge Injection via Network Structuring",
+      "year": 2022,
+      "authors": [
+        "Matteo Magnini",
+        "Giovanni Ciatto",
+        "Andrea Omicini"
+      ],
+      "doi": "",
+      "url": "https://ceur-ws.org/Vol-3204/paper_25.pdf",
+      "relation": "extension",
+      "evidence": "The method description on PDF page 4 identifies PSyKI as the public implementation of the new KINS injector and cites the platform in reference 19."
+    },
+    {
+      "title": "A view to a KILL: Knowledge Injection via Lambda Layer",
+      "year": 2022,
+      "authors": [
+        "Matteo Magnini",
+        "Giovanni Ciatto",
+        "Andrea Omicini"
+      ],
+      "doi": "",
+      "url": "https://ceur-ws.org/Vol-3261/paper5.pdf",
+      "relation": "extension",
+      "evidence": "Section 4 on PDF page 8 points to PSyKI for the public implementation of KILL and cites the platform in reference 22."
+    },
+    {
+      "title": "A DEXiRE for Extracting Propositional Rules from Neural Networks via Binarization",
+      "year": 2022,
+      "authors": [
+        "Victor Contreras",
+        "Niccolo Marini",
+        "Lora Fanda",
+        "Gaetano Manzo",
+        "Yazan Mualla",
+        "Jean-Paul Calbimonte",
+        "Michael Schumacher",
+        "Davide Calvaresi"
+      ],
+      "doi": "10.3390/electronics11244171",
+      "url": "https://www.mdpi.com/2079-9292/11/24/4171",
+      "relation": "cite",
+      "evidence": "The discussion of activation patterns as a possible source of injectable knowledge cites the PSyKI design paper as reference 69."
+    },
+    {
+      "title": "Knowledge injection of Datalog rules via Neural Network Structuring with KINS",
+      "year": 2023,
+      "authors": [
+        "Matteo Magnini",
+        "Giovanni Ciatto",
+        "Andrea Omicini"
+      ],
+      "doi": "10.1093/logcom/exad037",
+      "url": "https://cris.unibo.it/retrieve/handle/11585/950567/58645b44-04a6-4855-9834-6f5054fd63f3/pre-print.pdf",
+      "relation": "extension",
+      "evidence": "Section 4 of the extended journal study points to PSyKI for the KINS and KBANN Python implementations used for comparison, citing reference 24."
+    },
+    {
+      "title": "Symbolic knowledge injection meets intelligent agents: QoS metrics and experiments",
+      "year": 2023,
+      "authors": [
+        "Andrea Agiollo",
+        "Andrea Rafanelli",
+        "Matteo Magnini",
+        "Giovanni Ciatto",
+        "Andrea Omicini"
+      ],
+      "doi": "10.1007/s10458-023-09609-6",
+      "url": "https://cris.unibo.it/retrieve/1c3ebdb2-7646-4911-b981-b2b91aaac6d7/s10458-023-09609-6.pdf",
+      "relation": "extension",
+      "evidence": "Sections 4 and 5 describe the extension of PSyKI with four quality-of-service metrics and evaluate its three injectors. Footnote 1 links the Python repository."
+    },
+    {
+      "title": "NeSy4VRD: A Multifaceted Resource for Neurosymbolic AI Research using Knowledge Graphs in Visual Relationship Detection",
+      "year": 2023,
+      "authors": [
+        "David Herron",
+        "Ernesto Jiménez-Ruiz",
+        "Giacomo Tarroni",
+        "Tillman Weyde"
+      ],
+      "doi": "10.48550/arXiv.2305.13258",
+      "url": "https://arxiv.org/pdf/2305.13258",
+      "relation": "cite",
+      "evidence": "On PDF page 13 the authors cite the PSyKI design paper as reference 14 when discussing possible knowledge-injection applications of their resource."
+    },
+    {
+      "title": "A General-Purpose Protocol for Multi-agent Based Explanations",
+      "year": 2023,
+      "authors": [
+        "Giovanni Ciatto",
+        "Matteo Magnini",
+        "Berk Buzcu",
+        "Reyhan Aydoğan",
+        "Andrea Omicini"
+      ],
+      "doi": "10.1007/978-3-031-40878-6_3",
+      "url": "https://repository.tudelft.nl/file/File_86b0f85b-4874-4469-b9b8-495c6fe39a24",
+      "relation": "cite",
+      "evidence": "Page 57 proposes symbolic knowledge injection as future work for PyXMas and cites the PSyKI design paper as reference 14."
+    },
+    {
+      "title": "An Empirical Study on the Robustness of Knowledge Injection Techniques Against Data Degradation",
+      "year": 2024,
+      "authors": [
+        "Andrea Rafanelli",
+        "Matteo Magnini",
+        "Andrea Agiollo",
+        "Giovanni Ciatto",
+        "Andrea Omicini"
+      ],
+      "doi": "",
+      "url": "https://ceur-ws.org/Vol-3735/paper_02.pdf",
+      "relation": "use",
+      "evidence": "The Injectors paragraph on PDF page 8 explicitly uses PSyKI for KINS, KILL and KBANN. Footnote 7 links the Python repository."
+    },
+    {
+      "title": "Integrating Symbolic Knowledge and Machine Learning in Healthcare",
+      "year": 2024,
+      "authors": [
+        "Christel Sirocchi",
+        "Sara Montagna"
+      ],
+      "doi": "",
+      "url": "https://ceur-ws.org/Vol-3816/paper45.pdf",
+      "relation": "use",
+      "evidence": "Section 3.3 names both PSyKI and PSyKE and reports using KINS with frozen knowledge modules for clinical classification."
+    },
+    {
+      "title": "Investigating the Duality of Interpretability and Explainability in Machine Learning",
+      "year": 2024,
+      "authors": [
+        "Moncef Garouani",
+        "Josiane Mothe",
+        "Ayah Barhrhouj",
+        "Julien Aligon"
+      ],
+      "doi": "10.1109/ICTAI62512.2024.00125",
+      "url": "https://arxiv.org/pdf/2503.21356",
+      "relation": "use",
+      "evidence": "PDF page 5 reports injecting rules into a three-layer network on Census Income. The authors spell the tool PySKI, but reference 8 identifies the PSyKI design paper."
+    },
+    {
+      "title": "ULLER: A Unified Language for Learning and Reasoning",
+      "year": 2024,
+      "authors": [
+        "Emile van Krieken",
+        "Samy Badreddine",
+        "Robin Manhaeve",
+        "Eleonora Giunchiglia"
+      ],
+      "doi": "10.1007/978-3-031-71167-1_12",
+      "url": "https://lirias.kuleuven.be/retrieve/45e9c447-acd9-4abd-aa37-86f87d263f4b",
+      "relation": "cite",
+      "evidence": "The discussion of Datalog and scalability on PDF page 12 cites the PSyKI design paper as reference 29."
+    },
+    {
+      "title": "A Framework for Explainable Multi-purpose Virtual Assistants: A Nutrition-Focused Case Study",
+      "year": 2024,
+      "authors": [
+        "Berk Buzcu",
+        "Yvan Pannatier",
+        "Reyhan Aydoğan",
+        "Michael Schumacher",
+        "Jean-Paul Calbimonte",
+        "Davide Calvaresi"
+      ],
+      "doi": "10.1007/978-3-031-70074-3_4",
+      "url": "https://pure.tudelft.nl/ws/portalfiles/portal/225310081/978-3-031-70074-3_4.pdf",
+      "relation": "cite",
+      "evidence": "The bibliography on PDF page 22 cites the PSyKI design paper by title and DOI."
+    },
+    {
+      "title": "A Learnability Analysis on Neuro-Symbolic Learning",
+      "year": 2025,
+      "authors": [
+        "Hao-Yuan He",
+        "Ming Li"
+      ],
+      "doi": "10.52202/085713-2846",
+      "url": "https://papers.nips.cc/paper_files/paper/2025/file/7aa320d2b4b8f6400b18f6f77b6c1535-Paper-Conference.pdf",
+      "relation": "cite",
+      "evidence": "PDF page 15 cites both the PSyKI design and QoS papers when surveying injection and extraction for perception models."
+    },
+    {
+      "title": "A Domain-Specific Language for NeSy Focussing on Symbolic Knowledge Injection",
+      "year": 2025,
+      "authors": [
+        "Mattia Matteini",
+        "Giovanni Ciatto",
+        "Matteo Magnini",
+        "Emre Kuru",
+        "Reyhan Aydoğan",
+        "Andrea Omicini"
+      ],
+      "doi": "",
+      "url": "https://ceur-ws.org/Vol-4125/paper_21.pdf",
+      "relation": "cite",
+      "evidence": "Section 2.2 cites the PSyKI design paper as reference 19 when discussing the expressivity of Horn clauses and Datalog. Section 4 describes a separate PyTorch prototype."
+    },
+    {
+      "title": "EneA-FL: Energy-aware orchestration for serverless federated learning",
+      "year": 2024,
+      "authors": [
+        "Andrea Agiollo",
+        "Paolo Bellavista",
+        "Matteo Mendula",
+        "Andrea Omicini"
+      ],
+      "doi": "10.1016/j.future.2024.01.007",
+      "url": "https://cris.unibo.it/retrieve/b5996d41-d244-4599-bff7-68d275a95368/1-s2.0-S0167739X24000074-main.pdf",
+      "relation": "cite",
+      "evidence": "Reference 5 on PDF page 14 cites the PSyKI QoS article in this federated-learning paper."
+    },
+    {
+      "title": "SoK: Harmonizing Attack Graphs and Intrusion Detection Systems",
+      "year": 2026,
+      "authors": [
+        "Andrea Agiollo",
+        "Enkeleda Bardhi",
+        "Alessandro Palma",
+        "Riccardo Lazzeretti",
+        "Silvia Bonomi",
+        "Fernando A. Kuipers"
+      ],
+      "doi": "10.1145/3877228",
+      "url": "https://arxiv.org/pdf/2603.08295",
+      "relation": "cite",
+      "evidence": "Reference 5 on PDF page 24 cites the PSyKI QoS article. It is separate from the earlier WOA metrics paper in reference 3."
+    },
+    {
+      "title": "Integrating Machine Learning into Belief-Desire-Intention Agents: Current Advances and Open Challenges",
+      "year": 2025,
+      "authors": [
+        "Andrea Agiollo",
+        "Andrea Omicini"
+      ],
+      "doi": "10.48550/arxiv.2510.20641",
+      "url": "https://arxiv.org/pdf/2510.20641",
+      "relation": "cite",
+      "evidence": "Reference 8 on PDF page 22 cites the PSyKI QoS article in this survey of BDI agents."
+    },
+    {
+      "title": "From large language models to small logic programs: building global explanations from disagreeing local post-hoc explainers",
+      "year": 2024,
+      "authors": [
+        "Andrea Agiollo",
+        "Luciano Cavalcante Siebert",
+        "Pradeep Kumar Murukannaiah",
+        "Andrea Omicini"
+      ],
+      "doi": "10.1007/s10458-024-09663-8",
+      "url": "https://link.springer.com/article/10.1007/s10458-024-09663-8",
+      "relation": "cite",
+      "evidence": "Reference 19 in the journal article cites the PSyKI QoS study by title and DOI."
+    },
+    {
+      "title": "Autonomy in the Age of Knowledge Graphs: Vision and Challenges",
+      "year": 2023,
+      "authors": [
+        "Jean-Paul Calbimonte",
+        "Andrei Ciortea",
+        "Timotheus Kampik",
+        "Simon Mayer",
+        "Terry R. Payne",
+        "Valentina A. M. Tamma",
+        "Antoine Zimmermann"
+      ],
+      "doi": "10.4230/tgdk.1.1.13",
+      "url": "https://drops.dagstuhl.de/storage/08tgdk/tgdk-vol001/tgdk-vol001-issue001/TGDK.1.1.13/TGDK.1.1.13.pdf",
+      "relation": "cite",
+      "evidence": "Reference 1 on PDF page 18 cites the PSyKI QoS study by title and DOI."
+    },
+    {
+      "title": "Beyond Traditional Neural Networks: Toward adding Reasoning and Learning Capabilities through Computational Logic Techniques",
+      "year": 2023,
+      "authors": [
+        "Andrea Rafanelli"
+      ],
+      "doi": "10.4204/eptcs.385.51",
+      "url": "https://arxiv.org/pdf/2308.15899",
+      "relation": "cite",
+      "evidence": "Reference 1 on PDF page 5 cites the PSyKI QoS paper in this doctoral-consortium contribution on injection and reasoning."
+    },
+    {
+      "title": "The Correlation Between Students’ Linguistic Intelligence and Their English Speaking Skill Achievement",
+      "year": 2026,
+      "authors": [
+        "Amin Mubarok"
+      ],
+      "doi": "10.37251/jolle.v3i1.3123",
+      "url": "https://cahaya-ic.com/index.php/JoLLE/article/view/3123",
+      "relation": "cite",
+      "evidence": "Reference 2 on the journal page explicitly cites the PSyKI QoS paper by title and DOI despite the unrelated subject."
+    },
+    {
+      "title": "Does Reasoning Mitigate Backdoor Attacks? A Neuro-Symbolic Perspective",
+      "year": 2026,
+      "authors": [
+        "Marco Antonio Corallo",
+        "Andrea Agiollo",
+        "Mauro Conti",
+        "Alberto Giaretta"
+      ],
+      "doi": "10.48550/arxiv.2609.00464",
+      "url": "https://arxiv.org/pdf/2609.00464",
+      "relation": "cite",
+      "evidence": "Reference 3 on PDF page 11 cites the PSyKI QoS study by title, journal, volume and article number."
+    },
+    {
+      "title": "Residual Finite Group Element Dandelion-Informed Attention Network for Symbolic Knowledge Integration in AI-Driven Educational Intelligence",
+      "year": 2026,
+      "authors": [
+        "Dexter Woodward",
+        "K. S. Ranjith",
+        "R Srikanth",
+        "M. Vallikkannu"
+      ],
+      "doi": "10.1142/s1469026826500562",
+      "url": "https://www.scilit.com/publications/07b050183e74f48417e1764d98662c25",
+      "relation": "cite",
+      "evidence": "The indexed references on Scilit list the PSyKI QoS article by its full title."
+    },
+    {
+      "title": "Neurosymbolic Human-AI Collaboration: Foundations, Conceptual Framework, and Applications",
+      "year": 2026,
+      "authors": [
+        "Vito Scaraggi",
+        "Andrea Passarella",
+        "Marco Conti"
+      ],
+      "doi": "10.48550/arxiv.2611.28011",
+      "url": "https://arxiv.org/pdf/2611.28011",
+      "relation": "cite",
+      "evidence": "Reference 25 on PDF page 28 cites the PSyKI QoS paper by title and author list."
+    },
+    {
+      "title": "S-AI-EDU: A Bio-Inspired and Modular Sparse AI Architecture for Adaptive and Symbolic Intelligent Educational Systems",
+      "year": 2026,
+      "authors": [
+        "Said Slaoui"
+      ],
+      "doi": "10.5121/ijaia.2026.17102",
+      "url": "https://aircconline.com/ijaia/V17N1/17126ijaia02.pdf",
+      "relation": "cite",
+      "evidence": "Reference 19 on PDF pages 20–21 matches the first author, main title, journal, volume and year of the QoS article, but misattributes the coauthors."
+    },
+    {
+      "title": "\"Stop replacing salt with sugar!\": Towards Intuitive Human-Agent Teaching",
+      "year": 2026,
+      "authors": [
+        "Nikolaos Kondylidis",
+        "Andrea Rafanelli",
+        "Ilaria Tiddi",
+        "Annette ten Teije",
+        "Frank van Harmelen"
+      ],
+      "doi": "10.1007/978-3-032-22817-8_19",
+      "url": "https://arxiv.org/pdf/2509.24651",
+      "relation": "cite",
+      "evidence": "Reference 3 on PDF page 16 cites the PSyKI QoS article by title and DOI."
+    },
+    {
+      "title": "Neuro-Symbolic AI for Cybersecurity: State of the Art, Challenges, and Opportunities",
+      "year": 2025,
+      "authors": [
+        "Safayat Bin Hakim",
+        "Muhammad Adil",
+        "Alvaro Velasquez",
+        "Shouhuai Xu",
+        "Houbing Herbert Song"
+      ],
+      "doi": "10.48550/arxiv.2509.06921",
+      "url": "https://arxiv.org/pdf/2509.06921",
+      "relation": "cite",
+      "evidence": "Page 3 cites the PSyKI QoS and data-degradation studies together in a discussion of robustness. See references 26 and 27."
+    },
+    {
+      "title": "Measuring Trustworthiness in Neuro-Symbolic Integration",
+      "year": 2023,
+      "authors": [
+        "Andrea Agiollo",
+        "Andrea Omicini"
+      ],
+      "doi": "10.15439/2023f6019",
+      "url": "https://annals-csis.org/proceedings/2023/drp/pdf/6019.pdf",
+      "relation": "cite",
+      "evidence": "Reference 41 on PDF page 10 cites the PSyKI QoS study by title and DOI."
+    },
+    {
+      "title": "Peer-Reviewed Federated Learning",
+      "year": 2023,
+      "authors": [
+        "Mattia Passeri",
+        "Andrea Agiollo",
+        "Andrea Omicini"
+      ],
+      "doi": "",
+      "url": "https://ceur-ws.org/Vol-3579/paper4.pdf",
+      "relation": "cite",
+      "evidence": "Reference 29 on PDF page 17 cites the PSyKI QoS article by title and DOI."
+    },
+    {
+      "title": "Agentic AI-Based Autonomous Workflow Orchestration for Adaptive Enterprise Systems",
+      "year": 2026,
+      "authors": [
+        "Laxmi Prasanna M.V",
+        "Y. M. Reddy",
+        "T. Sravya",
+        "R. Varshani",
+        "P. Charatha",
+        "Chittivel Shaik Musfira"
+      ],
+      "doi": "10.1109/ICECA70594.2026.11789802",
+      "url": "https://api.crossref.org/works/10.1109/ICECA70594.2026.11789802",
+      "relation": "cite",
+      "evidence": "IEEE's publisher-deposited reference 21 in Crossref identifies the PSyKI QoS article by DOI 10.1007/s10458-023-09609-6."
+    },
+    {
+      "title": "Neuro-Symbolic AI for Supporting Chronic Disease Diagnosis and Monitoring",
+      "year": 2025,
+      "authors": [
+        "Matteo Magnini",
+        "Giovanni Ciatto",
+        "Ahmet Emre Kuru",
+        "Christel Sirocchi",
+        "Sara Montagna"
+      ],
+      "doi": "10.1109/PerComWorkshops65533.2025.00106",
+      "url": "https://api.crossref.org/works/10.1109/PerComWorkshops65533.2025.00106",
+      "relation": "cite",
+      "evidence": "IEEE's publisher-deposited reference 13 in Crossref identifies the PSyKI QoS article by DOI 10.1007/s10458-023-09609-6."
+    }
+  ]
+}
