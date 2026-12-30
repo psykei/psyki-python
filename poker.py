@@ -28,10 +28,19 @@ hidden = keras.layers.Dense(8, activation="relu")(inputs)
 base = keras.Model(inputs, keras.layers.Dense(2, activation="softmax")(hidden))
 
 structured = Injector.kins(base).inject(rules)
-guided = Injector.kill(base).inject(rules)
+guided = Injector.kill(base, formula="additive").inject(rules)
 
 x = data.iloc[:, :5].to_numpy(dtype="float32")
 y = keras.utils.to_categorical(data.same_suit, 2)
+# First hand, before any training. All five suits match.
+# The mixed-suit score receives the penalty. The same-suit score stays put.
+scores = base(x[:1]).numpy()[0]
+adjusted = guided(x[:1]).numpy()[0]
+print("Class order", ["mixed", "same"])
+print("Base probabilities", scores.round(5))
+print("Added penalty", (adjusted - scores).round(5))
+print("KILL training scores", adjusted.round(5))
+
 for model in (structured, guided):
     model.compile(optimizer="adam", loss="categorical_crossentropy")
     model.train_on_batch(x, y)
