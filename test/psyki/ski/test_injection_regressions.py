@@ -59,6 +59,31 @@ def test_kill_removes_only_the_constraint_layer(theory):
     np.testing.assert_array_equal(original.get_layer("scores").bias, [0.0, 0.0])
 
 
+def test_kill_can_reuse_a_theory_with_bound_and_unbound_assignments():
+    rules = Theory(
+        r"""
+        identity(A, R) :- R is A.
+        label(X, Y, equal) :- identity(X, Y).
+        label(X, Y, different) :- identity(X, Z), \+ (Y = Z).
+        """,
+        pd.DataFrame(columns=["X", "Y", "label"]),
+        {"equal": 0, "different": 1},
+    )
+    before = str(rules)
+    inputs = keras.Input(shape=(2,))
+    outputs = keras.layers.Dense(2, activation="softmax", kernel_initializer="zeros")(
+        inputs
+    )
+    injector = Injector.kill(keras.Model(inputs, outputs))
+    x = tf.constant([[0.0, 0.0], [0.0, 1.0]])
+    first = injector.inject(rules)(x)
+    second = injector.inject(rules)(x)
+    np.testing.assert_array_equal(first, second)
+    # From a uniform softmax only the conflicting class gets a penalty.
+    np.testing.assert_array_equal(tf.argmin(second, axis=1), [0, 1])
+    assert str(rules) == before
+
+
 def test_strict_greater_than_has_opposite_direction_to_less_than(theory):
     functions = Fuzzifier.get("lukasiewicz")(
         [theory.class_mapping, theory.feature_mapping]
