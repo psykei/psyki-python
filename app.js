@@ -97,3 +97,60 @@ async function setup() {
 setup().catch(() => {
   byId('model').textContent = 'Saved FaUCI result · λ = 0.50';
 });
+
+// Rows from the training file, using the UCI suit codes 1–4.
+const hands = [
+  [923, 1, 6, 1, 5, 1, 1, 1, 9, 1, 12],
+  [11, 1, 1, 2, 1, 3, 9, 1, 5, 2, 3],
+  [74, 4, 8, 4, 4, 4, 2, 4, 1, 4, 7],
+  [12, 2, 6, 2, 1, 4, 13, 2, 4, 4, 9]
+];
+const suits = ['', 'hearts', 'spades', 'diamonds', 'clubs'];
+let index = 0;
+function deal() {
+  index = (index + 1) % hands.length;
+  const [row, ...cards] = hands[index];
+  const labels = [];
+  const nodes = [];
+  for (let i = 0; i < cards.length; i += 2) {
+    const suit = cards[i];
+    const rank = cards[i + 1];
+    const card = document.createElement('span');
+    card.textContent = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[rank] || rank;
+    labels.push(card.textContent + ' of ' + suits[suit]);
+    const symbol = document.createElement('i');
+    symbol.textContent = ['', '♥', '♠', '♦', '♣'][suit];
+    if (suit === 1 || suit === 3) card.className = 'red';
+    card.append(symbol);
+    nodes.push(card);
+  }
+  byId('cards').replaceChildren(...nodes);
+  byId('cards').setAttribute('aria-label', labels.join(', '));
+  const same = cards.every((value, i) => i % 2 === 1 || value === cards[0]);
+  byId('verdict').textContent = same ? 'Yes · All ' + suits[cards[0]] : 'No · Mixed suits';
+  byId('record').textContent = 'UCI row ' + row;
+}
+byId('deal').hidden = false;
+byId('deal').addEventListener('click', deal);
+const choices = document.querySelector('.choices');
+const initialFlow = byId('flow').innerHTML;
+const initialText = byId('explain').innerHTML;
+for (const button of choices.querySelectorAll('button')) {
+  button.addEventListener('click', () => {
+    const kins = button.id === 'kins';
+    byId('kins').setAttribute('aria-pressed', String(kins));
+    byId('kill').setAttribute('aria-pressed', String(!kins));
+    byId('flow').innerHTML = kins
+      ? initialFlow
+      : 'Scores<span>→</span><b>Rule adjustment</b><span>→</span>Loss';
+    byId('explain').innerHTML = kins
+      ? initialText
+      : '<strong>Constraining.</strong> KILL checks the scores against the rule before the loss is computed. The constraint layer can be removed after training.';
+  });
+}
+choices.hidden = false;
+byId('adult-demo')
+  .querySelector('a')
+  .addEventListener('click', () => {
+    byId('reproduce').open = true;
+  });
