@@ -1,5 +1,7 @@
 # PSyKI research guide
 
+[Browse the searchable publication index](https://psykei.github.io/psyki-python/#publications) for PSyKI papers, extensions, documented uses and incoming citations. Each entry links to its source. Citation indexing alone cannot establish that the authors used the software. [Download the current snapshot](https://psykei.github.io/psyki-python/publications.json).
+
 This guide connects selected papers to the Python implementation. References point to full texts or author manuscripts whose relevant sections were consulted. Experiments reported by the authors are distinct from the tests in this repository.
 
 ## From rules to a predictor
